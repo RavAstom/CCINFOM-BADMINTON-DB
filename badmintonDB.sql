@@ -38,7 +38,7 @@ DROP TABLE IF EXISTS `team_partners`;
 CREATE TABLE 'team_partners'
 (
     'team_id' VARCHAR(10) NOT NULL,
-    'player_id' INT(10) NOT NULL, -- revise INT(10) in schema
+    'player_id' INT(10) NOT NULL,
     'match_id' INT(10) NOT NULL,
     'is_winner' ENUM("Winner", "Loser") NOT NULL,
     PRIMARY KEY ('team_id','player_id', 'match_id')
@@ -50,7 +50,7 @@ DROP TABLE IF EXISTS `queuing_match`;
 CREATE TABLE 'queuing_match'
 (
     'match_id' INT(10) NOT NULL,
-    'session_id' INT(10) NOT NULL, -- revise INT(10) in schema
+    'session_id' INT(10) NOT NULL, 
     PRIMARY KEY ('match_id')
     FOREIGN KEY ('session_id')
 );
