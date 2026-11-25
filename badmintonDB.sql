@@ -69,3 +69,37 @@ CREATE TABLE `team_partners`
 
 
 -- END OF ROMERO WORK
+
+-- ENRIQUEZ WORK (player_id, total fees per player, number of matches per player, court fee, game fee, session_id, payment status, mode of payment)
+
+-- fees Table Creation
+DROP TABLE IF EXISTS `fees`;
+CREATE TABLE `fees`
+(
+    `player_id` INT(10) NOT NULL,
+    `session_id` INT(10) NOT NULL,
+    `total_fees` GENERATED ALWAYS AS ((`game_fee` * `number_of_matches`) + `court_fee`) STORED, -- im not sure abt this guys sorry ;; 
+    `number_of_matches` INT(10) NOT NULL,
+    `court_fee` DOUBLE NOT NULL,
+    `game_fee` DOUBLE NOT NULL,
+    `payment_mode` ENUM("Cash", "GCash", "Maya", "Bank Transfer") NULL,
+    `payment_status` ENUM("Paid", "Unpaid") NOT NULL,
+    PRIMARY KEY (`player_id`, `session_id`),
+    FOREIGN KEY (`player_id`) REFERENCES `player`(`player_id`),
+    FOREIGN KEY(`session_id`) REFERENCES `queueingsession`(`session_id`)
+);
+
+LOCK TABLES `fees` WRITE;
+INSERT INTO `fees` (`player_id`, `session_id`, `number_of_matches`, `court_fee`, `game_fee`, `payment_mode`,`payment_status`) VALUES
+(0001, 131, 3, 70.00, 30.00, "GCash", "Paid"),
+(0002, 142, 3, 70.00, 30.00, NULL, 'Unpaid'),
+(0003, 131, 3, 70.00, 30.00, NULL, 'Unpaid'),
+(0004, 156, 2, 70.00, 30.00, "Bank Transfer", "Paid"),
+(0005, 142, 3, 70.00, 30.00, NULL, 'Unpaid'),
+(0006, 156, 2, 70.00, 30.00, NULL, 'Unpaid'),
+(0007, 178, 2, 70.00, 30.00, "Maya", "Paid"),
+(0008, 178, 2, 70.00, 30.00, "Maya", "Paid"),
+(0009, 167, 4, 70.00, 30.00, "Bank Transfer", "Paid"),
+(0010, 167, 4, 70.00, 30.00, "Cash", "Paid");
+UNLOCK TABLES;
+
