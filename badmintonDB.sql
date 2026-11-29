@@ -95,7 +95,7 @@ CREATE TABLE `queueing_match`
 (
     `match_id`   INT(10) NOT NULL,
     `session_id` INT(10) NOT NULL, 
-    PRIMARY KEY (`match_id`,`session_id`),
+    PRIMARY KEY (`match_id`),
     FOREIGN KEY (`session_id`) REFERENCES `queueingsessions` (`session_id`)
 );
 
