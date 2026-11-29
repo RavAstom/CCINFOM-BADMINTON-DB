@@ -117,8 +117,8 @@ public class badmintonDBMS {
                 "JOIN		team_partners tp ON p.player_id = tp.player_id " +
                 "JOIN		queueing_match qm ON tp.match_id = qm.match_id " +
                 "JOIN		queueingsessions qs ON qm.session_id = qs.session_id " +
-                "WHERE		YEAR(qs.session_date) " + year + " " +
-                            "AND MONTH(qs.session_date) " + month + " " +
+                "WHERE		YEAR(qs.session_date) = " + year + " " +
+                            "AND MONTH(qs.session_date) = " + month + " " +
                 "GROUP BY	p.player_id, p.skill_level " +
                 "ORDER BY	p.player_id" +
             ")" +
