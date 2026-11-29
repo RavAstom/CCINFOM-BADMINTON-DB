@@ -94,6 +94,7 @@ LOCK TABLES `queueing_match` WRITE;
 INSERT INTO `queueing_match` (`match_id`, `session_id`) VALUES 
 (0001,0001),(0002,0001),(0003,0001), -- session 1
 (0004,0002),(0005,0002),(0006,0002),(0007,0002); -- session 2
+(0008,0003),(0009,0003),(0010,0003), -- session 3
 UNLOCK TABLES;
 
 -- team_partners Table Creation
@@ -115,10 +116,15 @@ INSERT INTO `team_partners` (`team_id`, `player_id`, `match_id`, `is_winner`) VA
 (0001, 0001, 0001, 'Winner'),(0001, 0006, 0001, 'Winner'),(0002, 0010, 0001, 'Loser'),(0002, 0002, 0001, 'Loser'), -- advanced group - session 1
 (0003, 0004, 0002, 'Winner'),(0003, 0005, 0002, 'Winner'),(0004, 0009, 0002, 'Loser'),(0004, 0003, 0002, 'Loser'), -- beginner group - session 1
 (0005, 0007, 0003, 'Loser'),(0005, 0008, 0003, 'Loser'),(0006, 0002, 0003, 'Winner'),(0006, 0003, 0003, 'Winner'), -- intermediate group - session 1
+    
 (0007, 0006, 0002, 'Winner'),(0007, 0007, 0003, 'Winner'),(0008, 0010, 0004, 'Loser'),(0008, 0008, 0004, 'Loser'), -- advanced/intermediate - session 2
-(0001, 0002, 0005, 'Loser'),(0001, 0005, 0005, 'Loser'),(0002, 0003, 0005, 'Winner'),(0002, 0009, 0005, 'Winner'), -- intermediate/beginner - session 2
-(0003, 0001, 0006, 'Loser'),(0003, 0004, 0006, 'Loser'),(0004, 0006, 0006, 'Winner'),(0004, 0005, 0006, 'Winner'), -- advanced/beginner - session 2
-(0005, 0001, 0007, 'Winner'),(0005, 0010, 0007, 'Winner'),(0006, 0006, 0007, 'Loser'),(0006, 0007, 0007, 'Loser'); -- advanced group - session 2
+(0009, 0002, 0005, 'Loser'),(0009, 0005, 0005, 'Loser'),(0010, 0003, 0005, 'Winner'),(0010, 0009, 0005, 'Winner'), -- intermediate/beginner - session 2
+(0011, 0001, 0006, 'Loser'),(0011, 0004, 0006, 'Loser'),(0012, 0006, 0006, 'Winner'),(0012, 0005, 0006, 'Winner'), -- advanced/beginner - session 2
+(0013, 0001, 0007, 'Winner'),(0013, 0010, 0007, 'Winner'),(0014, 0006, 0007, 'Loser'),(0014, 0007, 0007, 'Loser'), -- advanced group - session 2
+
+(0015, 0004, 0008, 'Winner'),(0015, 0009, 0008, 'Winner'),(0016, 0005, 0008, 'Loser'),(0016, 0003, 0008, 'Loser'), -- beginner group - session 3
+(0017, 0010, 0009, 'Winner'),(0017, 0007, 0009, 'Winner'),(0018, 0006, 0009, 'Loser'),(0018, 0003, 0009, 'Loser'), -- advanced/indermediate group - session 3
+(0019, 0007, 0010, 'Loser'),(0019, 0009, 0010, 'Loser'),(0020, 0002, 0010, 'Winner'),(0020, 0004, 0010, 'Winner'); -- intermediate/beginner group - session 3
 UNLOCK TABLES;
 
 -- fees Table Creation
@@ -143,20 +149,28 @@ INSERT INTO `fees` (`player_id`, `session_id`, `number_of_matches`, `court_fee`,
 (0001, 0002, 2, 70.00, 30.00, NULL, 'Unpaid'),
 (0002, 0001, 2, 70.00, 30.00, NULL, 'Unpaid'),
 (0002, 0002, 1, 70.00, 30.00, "Bank Transfer", "Paid"),
-(0003, 0001, 2, 70.00, 30.00, NULL, 'Unpaid'),
+(0002, 0003, 1, 70.00, 30.00, NULL, 'Unpaid'),
+(0003, 0001, 2, 70.00, 30.00, "GCash", "Paid"),
 (0003, 0002, 1, 70.00, 30.00, NULL, 'Unpaid'),
+(0003, 0003, 2, 70.00, 30.00, NULL, 'Unpaid'),
 (0004, 0001, 1, 70.00, 30.00, "Maya", "Paid"),
 (0004, 0002, 1, 70.00, 30.00, "Maya", "Paid"),
+(0004, 0003, 2, 70.00, 30.00, NULL, 'Unpaid'),
 (0005, 0001, 1, 70.00, 30.00, "Bank Transfer", "Paid"),
 (0005, 0002, 2, 70.00, 30.00, "Cash", "Paid"),
+(0005, 0003, 1, 70.00, 30.00, "GCash", "Paid"),
 (0006, 0001, 1, 70.00, 30.00, NULL, 'Unpaid'),
 (0006, 0002, 3, 70.00, 30.00, "Bank Transfer", "Paid"),
+(0006, 0003, 1, 70.00, 30.00, NULL, 'Unpaid'),
 (0007, 0001, 1, 70.00, 30.00, NULL, 'Unpaid'),
 (0007, 0002, 2, 70.00, 30.00, "Maya", "Paid"),
+(0007, 0003, 2, 70.00, 30.00, NULL, 'Unpaid'),
 (0008, 0001, 1, 70.00, 30.00, "Maya", "Paid"),
 (0008, 0002, 1, 70.00, 30.00, "Maya", "Paid"),
 (0009, 0001, 1, 70.00, 30.00, "Bank Transfer", "Paid"),
 (0009, 0002, 1, 70.00, 30.00, "Cash", "Paid"),
+(0009, 0003, 2, 70.00, 30.00, NULL, 'Unpaid'),
 (0010, 0001, 1, 70.00, 30.00, NULL, 'Unpaid'),
-(0010, 0002, 2, 70.00, 30.00, NULL, 'Unpaid');
+(0010, 0002, 2, 70.00, 30.00, NULL, 'Unpaid'),
+(0010, 0003, 2, 70.00, 30.00, "GCash", "Paid");
 UNLOCK TABLES;
