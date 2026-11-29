@@ -77,7 +77,17 @@ INSERT INTO `team` (`team_id`, `team_name`) VALUES
 (0007,'Badminton Society'),
 (0008,'Court Crushers'),
 (0009,'Smash Squad'),
-(0010,'UST');
+(0010,'UST'),
+(0011,'Racket Scientists'),
+(0012,'UP'),
+(0013,'Shuttle Dominators'),
+(0014,'The Iron Net'),
+(0015,'PUP'),
+(0016,'Badminators'),
+(0017,'Court Commanders'),
+(0018,'Love All'),
+(0019,'Net Serve'),
+(0020,'FEU');
 UNLOCK TABLES;
 
 -- queuing_match Table Creation
@@ -93,8 +103,8 @@ CREATE TABLE `queueing_match`
 LOCK TABLES `queueing_match` WRITE;
 INSERT INTO `queueing_match` (`match_id`, `session_id`) VALUES 
 (0001,0001),(0002,0001),(0003,0001), -- session 1
-(0004,0002),(0005,0002),(0006,0002),(0007,0002); -- session 2
-(0008,0003),(0009,0003),(0010,0003), -- session 3
+(0004,0002),(0005,0002),(0006,0002),(0007,0002), -- session 2
+(0008,0003),(0009,0003),(0010,0003); -- session 3
 UNLOCK TABLES;
 
 -- team_partners Table Creation
