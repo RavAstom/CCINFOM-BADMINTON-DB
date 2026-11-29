@@ -1,0 +1,140 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.Scanner;
+// java -cp ".;C:\rav\zzMisc\mysql-connector-j-26.10.0\mysql-connector-j-26.10.0.jar" badmintonDBMS
+public class badmintonDBMS {
+
+
+    private static void court_and_match_report(Scanner s, String url, String username, String password) throws Exception {
+         // STEP 1, SET UP YOUR INPUTS
+        System.out.print("Enter Year: ");
+        int year = s.nextInt();
+        System.out.print("Enter Month: ");
+        int month = s.nextInt();
+        
+        // STEP 2 WRITE YO QUERY DOWN
+        String query =
+                "SELECT qs.session_id, qs.session_date, qs.location_name, " +
+                "qs.time_in, qs.time_out, " +
+                "ROUND(TIME_TO_SEC(TIMEDIFF(qs.time_out, qs.time_in)) / 3600, 2) AS rental_hours, " +
+                "COUNT(DISTINCT qm.match_id) AS num_matches " +
+                "FROM queueingsessions qs " +
+                "LEFT JOIN queueing_match qm ON qs.session_id = qm.session_id " +
+                "WHERE YEAR(qs.session_date) = " + year + " " +
+                "AND MONTH(qs.session_date) = "  + month + " " +
+                "GROUP BY qs.session_id, qs.session_date, qs.location_name, qs.time_in, qs.time_out " +
+                "ORDER BY qs.session_date, qs.time_in";
+
+       
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+
+            Statement statement = connection.createStatement();
+            ResultSet results = statement.executeQuery(query)) {
+
+            // STEP 3 PRINT AND FORMAT
+            // for padding and alignment LMAOO
+            System.out.printf("%-7s | %-10s | %-50s | %12s | %7s%n",
+                    "ID", "Date", "Location", "Rental Hours", "Matches");
+            while (results.next()) {
+                System.out.printf("%-7d | %-10s | %-50s | %12.2f | %7d%n",
+                        results.getInt("session_id"),
+                        results.getDate("session_date"),
+                        results.getString("location_name"),
+                        results.getDouble("rental_hours"),
+                        results.getInt("num_matches")
+                    );
+            }
+        }
+    }
+
+    private static void queueing_master_billing_report(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1, SET UP YOUR INPUTS
+        System.out.print("Enter Year: ");
+        int year = s.nextInt();
+        System.out.print("Enter Month: ");
+        int month = s.nextInt();
+
+         // STEP 2 WRITE YO QUERY DOWN
+        String query = "SELECT * FROM *";
+
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+
+            Statement statement = connection.createStatement();
+            ResultSet results = statement.executeQuery(query)) {
+
+            // STEP 4 PRINT AND FORMAT
+
+            System.out.printf("");
+            while (results.next()) {
+                System.out.printf(""
+
+                    );
+            }
+        }
+    }
+
+    private static void player_match_history_report(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1, SET UP YOUR INPUTS
+        System.out.print("Enter Year: ");
+        int year = s.nextInt();
+        System.out.print("Enter Month: ");
+        int month = s.nextInt();
+
+         // STEP 2 WRITE YO QUERY DOWN
+        String query = "SELECT * FROM *";
+
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+
+            Statement statement = connection.createStatement();
+            ResultSet results = statement.executeQuery(query)) {
+
+            // STEP 4 PRINT AND FORMAT
+
+            System.out.printf("");
+            while (results.next()) {
+                System.out.printf(""
+
+                    );
+            }
+        }
+    }
+
+    private static void skill_session_report(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1, SET UP YOUR INPUTS
+        System.out.print("Enter Year: ");
+        int year = s.nextInt();
+        System.out.print("Enter Month: ");
+        int month = s.nextInt();
+
+         // STEP 2 WRITE YO QUERY DOWN
+        String query = "SELECT * FROM *";
+
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+
+            Statement statement = connection.createStatement();
+            ResultSet results = statement.executeQuery(query)) {
+
+            // STEP 4 PRINT AND FORMAT
+
+            System.out.printf("");
+            while (results.next()) {
+                System.out.printf(""
+
+                    );
+            }
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        // LOG IN CODE
+        String url = "jdbc:mysql://localhost:3306/badmintonDB";
+        String username = "root";
+        String password = "Breadyeet@1";
+        Scanner s = new Scanner(System.in);
+
+        court_and_match_report(s, url, username, password);
+
+       
+    }
+}

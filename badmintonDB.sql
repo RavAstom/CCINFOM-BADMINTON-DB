@@ -5,8 +5,15 @@
 CREATE DATABASE IF NOT EXISTS `badmintonDB`;
 USE `badmintonDB`;
 
--- playerrecord Table Creation
+-- Drop tables in reverse dependency order
+DROP TABLE IF EXISTS `team_partners`;
+DROP TABLE IF EXISTS `fees`;
+DROP TABLE IF EXISTS `queueing_match`;
 DROP TABLE IF EXISTS `playerrecord`;
+DROP TABLE IF EXISTS `team`;
+DROP TABLE IF EXISTS `queueingsessions`;
+
+-- playerrecord Table Creation
 CREATE TABLE `playerrecord`
 (
     `player_id`   INT(10)     NOT NULL,
@@ -18,32 +25,39 @@ CREATE TABLE `playerrecord`
 -- playerrecord Data Dumping
 LOCK TABLES `playerrecord` WRITE;
 INSERT INTO `playerrecord` (`player_id`, `player_name`, `skill_level`) VALUES 
-('0001','Gustave','Advanced'),
-('0002','Maelle','Intermediate'),
-('0003','Lune','Intermediate'),
-('0004','Sciel','Beginner'),
-('0005','Monoco','Beginner'),
-('0006','Esquie','Advanced'),
-('0007','Verso','Intermediate'),
-('0008','Alicia','Intermediate'),
-('0009','Aline','Beginner'),
-('0010','Renoir','Advanced');
+(0001,'Gustave','Advanced'),
+(0002,'Maelle','Intermediate'),
+(0003,'Lune','Intermediate'),
+(0004,'Sciel','Beginner'),
+(0005,'Monoco','Beginner'),
+(0006,'Esquie','Advanced'),
+(0007,'Verso','Intermediate'),
+(0008,'Alicia','Intermediate'),
+(0009,'Aline','Beginner'),
+(0010,'Renoir','Advanced');
 UNLOCK TABLES;
 
 -- queuingsessions Table Creation
-DROP TABLE IF EXISTS `queuingsessions`;
-CREATE TABLE `queuingsessions`
+CREATE TABLE `queueingsessions`
 (
     `session_id`    INT(10)     NOT NULL,
     `session_date`  DATE        NOT NULL,
     `location_name` VARCHAR(50) NOT NULL,
-    `time_in`       DATETIME    NOT NULL,
-    `time_out`      DATETIME    NOT NULL,
+    `time_in`       TIME        NOT NULL, -- hi update ts to just say time
+    `time_out`      TIME        NOT NULL,
     PRIMARY KEY(`session_id`)
 );
 
+LOCK TABLES `queueingsessions` WRITE;
+INSERT INTO `queueingsessions` (`session_id`, `session_date`, `location_name`, `time_in`, `time_out`) VALUES
+(0001, '2026-11-28', 'Malate District Public Court', '13:00:00', '19:00:00'),
+(0002, '2026-11-28', 'Barangay Hall Court Commonwealth', '12:30:00', '21:00:00'),
+(0003, '2026-11-30', 'Rental Court ni Rigby', '09:15:00', '15:00:00'),
+(0004, '2026-12-03', '888 Rooftop Bar and Rental Court', '10:00:00', '16:00:00'),
+(0005, '2026-12-12', 'Sunset Side Park and Courts', '11:00:00', '15:00:00');
+UNLOCK TABLES;
+
 -- team Table Creation
-DROP TABLE IF EXISTS `team`;
 CREATE TABLE `team`
 (
     `team_id`   INT(10)     NOT NULL,
@@ -54,38 +68,35 @@ CREATE TABLE `team`
 -- team Data Dumping (and funny ng team name sorry HAHAHAHAH)
 LOCK TABLES `team` WRITE;
 INSERT INTO `team` (`team_id`, `team_name`) VALUES 
-('0001','Shuttle Warriors'),
-('0002','Lasalle'),
-('0003','Court Kings'),
-('0004','Racket Masters'),
-('0005','Ateneo'),
-('0006','Knights Badminton'),
-('0007','Badminton Society'),
-('0008','Court Crushers'),
-('0009','Smash Squad'),
-('0010','UST');
+(0001,'Shuttle Warriors'),
+(0002,'Lasalle'),
+(0003,'Court Kings'),
+(0004,'Racket Masters'),
+(0005,'Ateneo'),
+(0006,'Knights Badminton'),
+(0007,'Badminton Society'),
+(0008,'Court Crushers'),
+(0009,'Smash Squad'),
+(0010,'UST');
 UNLOCK TABLES;
 
-
 -- queuing_match Table Creation
-DROP TABLE IF EXISTS `queuing_match`;
-CREATE TABLE `queuing_match`
+CREATE TABLE `queueing_match`
 (
     `match_id`   INT(10) NOT NULL,
     `session_id` INT(10) NOT NULL, 
     PRIMARY KEY (`match_id`,`session_id`),
-    FOREIGN KEY (`session_id`) REFERENCES `queuingsessions` (`session_id`)
+    FOREIGN KEY (`session_id`) REFERENCES `queueingsessions` (`session_id`)
 );
 
 -- queuing_match Data Dumping
-LOCK TABLES `queuing_match` WRITE;
-INSERT INTO `queuing_match` (`match_id`, `session_id`) VALUES 
-('0001','0001'),('0002','0001'),('0003','0001'), -- session 1
-('0004','0002'),('0005','0002'),('0006','0002'),('0007','0002'); -- session 2
+LOCK TABLES `queueing_match` WRITE;
+INSERT INTO `queueing_match` (`match_id`, `session_id`) VALUES 
+(0001,0001),(0002,0001),(0003,0001), -- session 1
+(0004,0002),(0005,0002),(0006,0002),(0007,0002); -- session 2
 UNLOCK TABLES;
 
 -- team_partners Table Creation
-DROP TABLE IF EXISTS `team_partners`;
 CREATE TABLE `team_partners`
 (
     `team_id`   INT(10) NOT NULL,
@@ -95,7 +106,7 @@ CREATE TABLE `team_partners`
     PRIMARY KEY (`team_id`,`player_id`, `match_id`),
     FOREIGN KEY (`team_id`)   REFERENCES `team` (`team_id`),
     FOREIGN KEY (`player_id`) REFERENCES `playerrecord` (`player_id`),
-    FOREIGN KEY (`match_id`)  REFERENCES `queuing_match` (`match_id`)
+    FOREIGN KEY (`match_id`)  REFERENCES `queueing_match` (`match_id`)
 );
 
 -- team_partners Data Dumping
@@ -111,33 +122,31 @@ INSERT INTO `team_partners` (`team_id`, `player_id`, `match_id`, `is_winner`) VA
 UNLOCK TABLES;
 
 -- fees Table Creation
-DROP TABLE IF EXISTS `fees`;
 CREATE TABLE `fees`
 (
     `player_id` INT(10) NOT NULL,
     `session_id` INT(10) NOT NULL,
-    `total_fees` GENERATED ALWAYS AS ((`game_fee` * `number_of_matches`) + `court_fee`) STORED, -- im not sure abt this guys sorry ;; 
     `number_of_matches` INT(10) NOT NULL,
     `court_fee` DOUBLE NOT NULL,
     `game_fee` DOUBLE NOT NULL,
+    `total_fees` DOUBLE GENERATED ALWAYS AS ((`game_fee` * `number_of_matches`) + `court_fee`) VIRTUAL,
     `payment_mode` ENUM("Cash", "GCash", "Maya", "Bank Transfer") NULL,
     `payment_status` ENUM("Paid", "Unpaid") NOT NULL,
     PRIMARY KEY (`player_id`, `session_id`),
-    FOREIGN KEY (`player_id`) REFERENCES `player`(`player_id`),
-    FOREIGN KEY(`session_id`) REFERENCES `queueingsession`(`session_id`)
+    FOREIGN KEY (`player_id`) REFERENCES `playerrecord`(`player_id`),
+    FOREIGN KEY(`session_id`) REFERENCES `queueingsessions`(`session_id`)
 );
 
 LOCK TABLES `fees` WRITE;
 INSERT INTO `fees` (`player_id`, `session_id`, `number_of_matches`, `court_fee`, `game_fee`, `payment_mode`,`payment_status`) VALUES
-(0001, 131, 3, 70.00, 30.00, "GCash", "Paid"),
-(0002, 142, 3, 70.00, 30.00, NULL, 'Unpaid'),
-(0003, 131, 3, 70.00, 30.00, NULL, 'Unpaid'),
-(0004, 156, 2, 70.00, 30.00, "Bank Transfer", "Paid"),
-(0005, 142, 3, 70.00, 30.00, NULL, 'Unpaid'),
-(0006, 167, 4, 70.00, 30.00, NULL, 'Unpaid'),
-(0007, 142, 3, 70.00, 30.00, "Maya", "Paid"),
-(0008, 178, 2, 70.00, 30.00, "Maya", "Paid"),
-(0009, 178, 2, 70.00, 30.00, "Bank Transfer", "Paid"),
-(0010, 142, 3, 70.00, 30.00, "Cash", "Paid");
+(0001, 0001, 3, 70.00, 30.00, "GCash", "Paid"),
+(0002, 0002, 3, 70.00, 30.00, NULL, 'Unpaid'),
+(0003, 0001, 3, 70.00, 30.00, NULL, 'Unpaid'),
+(0004, 0003, 2, 70.00, 30.00, "Bank Transfer", "Paid"),
+(0005, 0002, 3, 70.00, 30.00, NULL, 'Unpaid'),
+(0006, 0004, 4, 70.00, 30.00, NULL, 'Unpaid'),
+(0007, 0002, 3, 70.00, 30.00, "Maya", "Paid"),
+(0008, 0005, 2, 70.00, 30.00, "Maya", "Paid"),
+(0009, 0005, 2, 70.00, 30.00, "Bank Transfer", "Paid"),
+(0010, 0002, 3, 70.00, 30.00, "Cash", "Paid");
 UNLOCK TABLES;
-
