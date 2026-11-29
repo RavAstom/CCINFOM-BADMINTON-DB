@@ -130,7 +130,7 @@ public class badmintonDBMS {
         // LOG IN CODE
         String url = "jdbc:mysql://localhost:3306/badmintonDB";
         String username = "root";
-        String password = "Breadyeet@1";
+        String password = "poopoo";
         Scanner s = new Scanner(System.in);
 
         court_and_match_report(s, url, username, password);
