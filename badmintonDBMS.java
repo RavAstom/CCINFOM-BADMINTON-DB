@@ -75,7 +75,7 @@ public class badmintonDBMS {
         // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
         String query = "INSERT INTO playerrecord " +
                        "(player_id, player_name, skill_level) " +
-                       "VALUES (?, ?, ?, ?, ?)";
+                       "VALUES (?, ?, ?)";
 
         // STEP 5 - Execute
         try (Connection connection = DriverManager.getConnection(url, username, password);
@@ -90,8 +90,8 @@ public class badmintonDBMS {
             // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
             // its like printf but weird
             statement.setInt(1, next_id);
-            statement.setString(2, player_name);
-            statement.setString(3, skill_level);
+            statement.setString(2, name);
+            statement.setString(3, lvl);
 
             int rowsInserted = statement.executeUpdate();
             System.out.println(rowsInserted + " player entered successfully.");
@@ -100,14 +100,17 @@ public class badmintonDBMS {
 
     private static void CREATE_team(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
-
+        System.out.print("Enter Team Name: ");
+        int t_name = s.nextLine();
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
 
         // STEP 3 - (Get next primary key, doesnt work for composite keys)
-        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_id " +
-                              "FROM [INSERT TABLE HERE]";
+        String get_next_id  = "SELECT COALESCE(MAX(team_id), 0) + 1 AS next_id " +
+                              "FROM team";
         // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
-        String query = "";
+        String query = "INSERT INTO team " +
+                       "(team_id, team_name) " +
+                       "VALUES (?, ?)";
 
         // STEP 5 - Execute
         try (Connection connection = DriverManager.getConnection(url, username, password);
@@ -122,6 +125,7 @@ public class badmintonDBMS {
             // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
             // its like printf but weird
             statement.setInt(1, next_id);
+            statement.setString(2, t_name);
 
             int rowsInserted = statement.executeUpdate();
             System.out.println(rowsInserted + " team entered successfully.");
@@ -281,7 +285,7 @@ public class badmintonDBMS {
         System.out.println("Choose Option to View Team");
         System.out.println("[1] View single entry");
         System.out.println("[2] View all");
-        System.out.println("[3] View all with filter ([ENTER FILTER])\n");
+        System.out.println("[3] View all with filter ([ENTER FILTER])\n"); // I'll leave this one since team table filter is still undefined -Lance
 
         int choice = s.nextInt();
         String query;
@@ -291,13 +295,13 @@ public class badmintonDBMS {
             case 1:
                 System.out.print("Enter Team ID: ");
                 int id = s.nextInt();
-                query = "SELECT * FROM [INSERT TABLE HERE] WHERE [PRIMARY KEY] = " + id;
+                query = "SELECT * FROM team WHERE team_id = " + id;
                 break;
             case 2:
-                query = "SELECT * FROM [INSERT TABLE HERE]";
+                query = "SELECT * FROM team";
                 break;
             case 3:
-                query = "SELECT * FROM [INSERT TABLE HERE] ";
+                query = "SELECT * FROM [INSERT TABLE HERE] "; // I'll leave this one since team table filter is still undefined -Lance
                 break;
             default:
                 System.out.println("Invalid option.");
@@ -309,11 +313,14 @@ public class badmintonDBMS {
              PreparedStatement statement = connection.prepareStatement(query)) {
 
             try (ResultSet results = statement.executeQuery()) {
-                System.out.printf("");
+                System.out.printf("%-7s | %-20s%n",
+                        "ID", "Team Name");
                 boolean found = false;
                 while (results.next()) {
                     found = true;
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-20s%n",
+                            results.getInt("team_id"),
+                            results.getString("team_name"));
                 }
                 if (!found) {
                     System.out.println("No teams found.");
@@ -534,7 +541,7 @@ public class badmintonDBMS {
         int id = s.nextInt();
 
         // STEP 2 - Format the View Query
-        String view_query = "SELECT * FROM [TABLE] WHERE [PK] = " + id;
+        String view_query = "SELECT * FROM team WHERE team_id = " + id;
 
         // STEP 3 - Display the record
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
@@ -545,10 +552,13 @@ public class badmintonDBMS {
                         return;
                     }
                     // Print header 
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-20s%n",
+                        "ID", "Team Name");
 
                     // print body
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-20s%n",
+                            results.getInt("team_id"),
+                            results.getString("team_name"));
                 }
             }
 
@@ -557,9 +567,8 @@ public class badmintonDBMS {
             boolean quit = false;
             while (!quit) {
                 System.out.println("Select which to update");
-                System.out.println("[1] ...");
-                System.out.println("[2] ...");
-                System.out.println("[LAST] QUIT");
+                System.out.println("[1] team_name");
+                System.out.println("[2] QUIT");
      
 
                 int choice = s.nextInt();
@@ -568,14 +577,10 @@ public class badmintonDBMS {
 
                 switch (choice) {
                     case 1:
-                        query = "UPDATE [RECORD] SET [ROW]= ? WHERE s[Primary key]= ?";
-                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        query = "UPDATE team SET team_name = ? WHERE team_id = ?";
+                        System.out.print("Enter new team name: ");
                         break;
                     case 2:
-                        query = "UPDATE [RECORD] SET [ROW] = ? WHERE [Primary key] = ?";
-                        System.out.print("Enter new location name: ");
-                        break;
-                    case 1000000000:
                         quit = true;
                         continue;
                     default:
@@ -755,8 +760,8 @@ public class badmintonDBMS {
         // STEP 1 - Prompt
         System.out.print("Select TEAM ID to view and delete: ");
         int id = s.nextInt();
-        String query_view = "SELECT * FROM [RECORD] WHERE [PK] = " + id;
-        String query_delete = "DELETE FROM [RECORD] WHERE [PK] = " + id;
+        String query_view = "SELECT * FROM team WHERE team_id = " + id;
+        String query_delete = "DELETE FROM team WHERE team_id = " + id;
 
         // STEP 2 - Execute the View
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
@@ -766,10 +771,14 @@ public class badmintonDBMS {
                         System.out.println("No team found.");
                         return;
                     }
-                    // Print Header
-                    System.out.printf("");
-                    // Print Contents
-                    System.out.printf("");
+                    // Print header 
+                    System.out.printf("%-7s | %-20s%n",
+                        "ID", "Team Name");
+
+                    // print body
+                    System.out.printf("%-7s | %-20s%n",
+                            results.getInt("team_id"),
+                            results.getString("team_name"));
                 }
             }
 
