@@ -834,28 +834,44 @@ public class badmintonDBMS {
         }
     }
 
-    private static void queueing_master_billing_report(Scanner s, String url, String username, String password) throws Exception {
+    private static void queueing_master_billing_report(Scanner s, String url, String username, String password)
+            throws Exception {
         // STEP 1, SET UP YOUR INPUTS
         System.out.print("Enter Year: ");
         int year = s.nextInt();
         System.out.print("Enter Month: ");
         int month = s.nextInt();
 
-         // STEP 2 WRITE YO QUERY DOWN
-        String query = "SELECT * FROM *";
+        // STEP 2 WRITE YO QUERY DOWN
+        String query = "SELECT p.player_name, p.player_id, qs.session_id, qs.session_date, " +
+                "f.number_of_matches, f.game_fee, f.court_fee, f.total_fees " +
+                "FROM fees f " +
+                "JOIN playerrecord p ON f.player_id = p.player_id " +
+                "JOIN queueingsessions qs ON f.session_id = qs.session_id " +
+                "WHERE YEAR(qs.session_date) = " + year + " " +
+                "AND MONTH(qs.session_date) = " + month + " " +
+                "ORDER BY qs.session_id, p.player_name";
 
         try (Connection connection = DriverManager.getConnection(url, username, password);
+			 
+                Statement statement = connection.createStatement();
+                ResultSet results = statement.executeQuery(query)) {
 
-            Statement statement = connection.createStatement();
-            ResultSet results = statement.executeQuery(query)) {
+            // STEP 3 PRINT AND FORMAT
 
-            // STEP 4 PRINT AND FORMAT
-
-            System.out.printf("");
+            System.out.printf("%-15s | %-7s | %-7s | %-10s | %7s | %8s | %9s | %10s%n",
+                    "Player", "Player ID", "Session", "Date", "Matches", "Game Fee", "Court Fee", "Total Fees");
             while (results.next()) {
-                System.out.printf(""
+                System.out.printf("%-15s | %-7s | %-7s | %-10s | %7s | %8.2f | %9.2f | %10.2f%n",
+                        results.getString("player_name"),
+                        results.getInt("player_id"),
+                        results.getInt("session_id"),
+                        results.getDate("session_date"),
+                        results.getInt("number_of_matches"),
+                        results.getDouble("game_fee"),
+                        results.getDouble("court_fee"),
+                        results.getDouble("total_fees"));
 
-                    );
             }
         }
     }
