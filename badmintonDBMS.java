@@ -83,7 +83,23 @@ public class badmintonDBMS {
         int month = s.nextInt();
 
          // STEP 2 WRITE YO QUERY DOWN
-        String query = "SELECT * FROM *";
+        String query = 
+            "WITH player_win_rate AS (" +  
+                "SELECT		p.player_id, p.skill_level," +
+							"ROUND((SUM(tp.is_winner='Winner')/COUNT(tp.match_id))*100, 2) as win_rate" +
+                "FROM		playerrecord p" +
+                "JOIN		team_partners tp ON p.player_id = tp.player_id" +
+                "JOIN		queueing_match qm ON tp.match_id = qm.match_id" +
+                "JOIN		queueingsessions qs ON qm.session_id = qs.session_id" +
+                "WHERE		YEAR(qs.session_date) = " + year + " " +
+                            "AND MONTH(qs.session_date) = " + month + " " +
+				"GROUP BY	p.player_id, p.skill_level" +
+                "ORDER BY	p.player_id" +
+            ")" +
+            
+            "SELECT pr.player_name, pw.win_rate" +
+            "FROM player_win_rate pw" +
+            "JOIN playerrecord pr ON pw.player_id=pr.player_id;";
 
         try (Connection connection = DriverManager.getConnection(url, username, password);
 
@@ -92,10 +108,12 @@ public class badmintonDBMS {
 
             // STEP 4 PRINT AND FORMAT
 
-            System.out.printf("");
+            System.out.printf("%-15s | %-10s%n",
+                    "Player Name", "Win Rate");
             while (results.next()) {
-                System.out.printf(""
-
+                System.out.printf("%-15s | %-15s | %20s%n",
+                        results.getString("player_name"),
+                        results.getInt("win_rate")
                     );
             }
         }
@@ -140,7 +158,7 @@ public class badmintonDBMS {
                 System.out.printf("%-15s | %-15s | %20s%n",
                         results.getString("skill_level"),
                         results.getInt("total_players"),
-                        results.getInt("avg_win_rate"),
+                        results.getInt("avg_win_rate")
                     );
             }
         }
