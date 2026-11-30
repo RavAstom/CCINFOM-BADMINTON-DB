@@ -1,12 +1,797 @@
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.Scanner;
 // java -cp ".;C:\rav\zzMisc\mysql-connector-j-26.10.0\mysql-connector-j-26.10.0.jar" badmintonDBMS
 public class badmintonDBMS {
 
+    /*
+    CREATE FUNCTIONS
+    */
+    private static void CREATE_session(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+        System.out.print("Enter Year: ");
+        int year = s.nextInt();
+        System.out.print("Enter Month: ");
+        int month = s.nextInt();
+        System.out.print("Enter Day: ");
+        int day = s.nextInt();
+        s.nextLine();
+        System.out.print("Enter Location Name: ");
+        String location = s.nextLine();
+        System.out.print("Enter Time In 24hh:mm:ss: ");
+        String tin = s.nextLine();
+        System.out.print("Enter Time Out 24hh:mm:ss ");
+        String tout = s.nextLine();
+        
+        // STEP 2 (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
+        String session_Date = String.format("%04d-%02d-%02d", year, month, day);
+        
+        // STEP 3 - (Get next primary key, doesnt work for composite keys)
+        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_session_id " +
+                              "FROM queueing_sessions";
 
+        // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
+        String query = "INSERT INTO queueing_sessions " +
+                       "(session_id, session_date, location_name, time_in, time_out) " +
+                       "VALUES (?, ?, ?, ?, ?)";
+
+        
+        // STEP 5 - Execute
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            Statement session_id_Statement = connection.createStatement();
+            ResultSet session_id_Result = session_id_Statement.executeQuery(get_next_id);
+            java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
+            int next_session_id = 1;
+            if (session_id_Result.next()) {
+                next_session_id = session_id_Result.getInt("next_session_id");
+            }
+
+            // STEP 6 - Use statement.setInt/.setString
+            statement.setInt(1, next_session_id);
+            statement.setString(2, session_Date);
+            statement.setString(3, location);
+            statement.setString(4, tin);
+            statement.setString(5, tout);
+
+            int rowsInserted = statement.executeUpdate();
+            System.out.println(rowsInserted + " session entered successfully.");
+        }
+    }
+
+    private static void CREATE_player(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+
+        // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
+
+        // STEP 3 - (Get next primary key, doesnt work for composite keys)
+        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_id " +
+                              "FROM [INSERT TABLE HERE]";
+        // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
+        String query = "";
+
+        // STEP 5 - Execute
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            Statement id_Statement = connection.createStatement();
+            ResultSet id_Result = id_Statement.executeQuery(get_next_id);
+            java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
+            int next_id = 1; // Optional
+            if (id_Result.next()) {
+                next_id = id_Result.getInt("next_id");
+            }
+
+            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
+            // its like printf but weird
+            statement.setInt(1, next_id);
+
+            int rowsInserted = statement.executeUpdate();
+            System.out.println(rowsInserted + " player entered successfully.");
+        }
+    }
+
+    private static void CREATE_team(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+
+        // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
+
+        // STEP 3 - (Get next primary key, doesnt work for composite keys)
+        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_id " +
+                              "FROM [INSERT TABLE HERE]";
+        // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
+        String query = "";
+
+        // STEP 5 - Execute
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            Statement id_Statement = connection.createStatement();
+            ResultSet id_Result = id_Statement.executeQuery(get_next_id);
+            java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
+            int next_id = 1; // Optional
+            if (id_Result.next()) {
+                next_id = id_Result.getInt("next_id");
+            }
+
+            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
+            // its like printf but weird
+            statement.setInt(1, next_id);
+
+            int rowsInserted = statement.executeUpdate();
+            System.out.println(rowsInserted + " team entered successfully.");
+        }
+    }
+
+    private static void CREATE_transaction(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+
+        // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
+
+        // STEP 3 - (Get next primary key, doesnt work for composite keys)
+        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_id " +
+                              "FROM [INSERT TABLE HERE]";
+        // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
+        String query = "";
+
+        // STEP 5 - Execute
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            Statement id_Statement = connection.createStatement();
+            ResultSet id_Result = id_Statement.executeQuery(get_next_id);
+            java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
+            int next_id = 1; // Optional
+            if (id_Result.next()) {
+                next_id = id_Result.getInt("next_id");
+            }
+
+            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
+            // its like printf but weird
+            statement.setInt(1, next_id);
+
+            int rowsInserted = statement.executeUpdate();
+            System.out.println(rowsInserted + " transaction entered successfully.");
+        }
+    }
+
+    /*
+    VIEW FUNCTIONS
+    Add three options - view a single entry, view all, view with custom filter
+    */
+    private static void VIEW_session(Scanner s, String url, String username, String password) throws Exception {
+
+        System.out.println("Choose Option to View Session");
+        System.out.println("[1] View single entry");
+        System.out.println("[2] View all");
+        System.out.println("[3] View all with filter (Long sessions that lasted longer than 8 hours)\n");
+
+        int choice = s.nextInt();
+        String query;
+
+        switch (choice) {
+            case 1:
+                System.out.print("Enter Session ID: ");
+                int session_ID = s.nextInt();
+                query = "SELECT * FROM queueing_sessions WHERE session_id = " + session_ID;
+                break;
+            case 2:
+                query = "SELECT * FROM queueing_sessions";
+                break;
+            case 3:
+                query = "SELECT * FROM queueing_sessions "
+                        + "WHERE TIME_TO_SEC(TIMEDIFF(time_out, time_in)) > 8 * 3600 "
+                        + "ORDER BY session_date, time_in";
+                break;
+            default:
+                System.out.println("Invalid option.");
+                return;
+        }
+
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("%-7s | %-10s | %-50s | %-8s | %-8s%n",
+                        "ID", "Date", "Location", "Time In", "Time Out");
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("%-7d | %-10s | %-50s | %-8s | %-8s%n",
+                            results.getInt("session_id"),
+                            results.getDate("session_date"),
+                            results.getString("location_name"),
+                            results.getTime("time_in"),
+                            results.getTime("time_out"));
+                }
+                if (!found) {
+                    System.out.println("No sessions found.");
+                }
+            }
+        }
+    }
+
+    private static void VIEW_player(Scanner s, String url, String username, String password) throws Exception {
+        
+        // STEP 1 - Prompt user
+        System.out.println("Choose Option to View Player");
+        System.out.println("[1] View single entry");
+        System.out.println("[2] View all");
+        System.out.println("[3] View all with filter ([ENTER FILTER])\n");
+
+        int choice = s.nextInt();
+        String query;
+
+        // STEP 2 - Make query
+        switch (choice) {
+            case 1:
+                System.out.print("Enter Player ID: ");
+                int id = s.nextInt();
+                query = "SELECT * FROM [INSERT TABLE HERE] WHERE [PRIMARY KEY] = " + id;
+                break;
+            case 2:
+                query = "SELECT * FROM [INSERT TABLE HERE]";
+                break;
+            case 3:
+                query = "SELECT * FROM [INSERT TABLE HERE] ";
+                break;
+            default:
+                System.out.println("Invalid option.");
+                return;
+        }
+
+        // STEP 3 - Execute and format
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("");
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("");
+                }
+                if (!found) {
+                    System.out.println("No players found.");
+                }
+            }
+        }
+    }
+
+    private static void VIEW_team(Scanner s, String url, String username, String password) throws Exception {
+        
+        // STEP 1 - Prompt user
+        System.out.println("Choose Option to View Team");
+        System.out.println("[1] View single entry");
+        System.out.println("[2] View all");
+        System.out.println("[3] View all with filter ([ENTER FILTER])\n");
+
+        int choice = s.nextInt();
+        String query;
+
+        // STEP 2 - Make query
+        switch (choice) {
+            case 1:
+                System.out.print("Enter Team ID: ");
+                int id = s.nextInt();
+                query = "SELECT * FROM [INSERT TABLE HERE] WHERE [PRIMARY KEY] = " + id;
+                break;
+            case 2:
+                query = "SELECT * FROM [INSERT TABLE HERE]";
+                break;
+            case 3:
+                query = "SELECT * FROM [INSERT TABLE HERE] ";
+                break;
+            default:
+                System.out.println("Invalid option.");
+                return;
+        }
+
+        // STEP 3 - Execute and format
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("");
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("");
+                }
+                if (!found) {
+                    System.out.println("No teams found.");
+                }
+            }
+        }
+    }
+
+    private static void VIEW_fees(Scanner s, String url, String username, String password) throws Exception {
+        
+        // STEP 1 - Prompt user
+        System.out.println("Choose Option to View Fee");
+        System.out.println("[1] View single entry");
+        System.out.println("[2] View all");
+        System.out.println("[3] View all with filter ([ENTER FILTER])\n");
+
+        int choice = s.nextInt();
+        String query;
+
+        // STEP 2 - Make query
+        switch (choice) {
+            case 1:
+                System.out.print("Enter Fee ID: ");
+                int id = s.nextInt();
+                query = "SELECT * FROM [INSERT TABLE HERE] WHERE [PRIMARY KEY] = " + id;
+                break;
+            case 2:
+                query = "SELECT * FROM [INSERT TABLE HERE]";
+                break;
+            case 3:
+                query = "SELECT * FROM [INSERT TABLE HERE] ";
+                break;
+            default:
+                System.out.println("Invalid option.");
+                return;
+        }
+
+        // STEP 3 - Execute and format
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("");
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("");
+                }
+                if (!found) {
+                    System.out.println("No transaction found.");
+                }
+            }
+        }
+    }
+    
+    /*
+    UPDATE FUNCTIONS
+    Display the thing first before updating in a while loop YASSS
+    */
+    private static void UPDATE_session(Scanner s, String url, String username, String password) throws Exception {
+        System.out.print("Select SESSION ID to view and update: ");
+
+        int id = s.nextInt();
+        String view_query = "SELECT * FROM queueing_sessions WHERE session_id = " + id;
+
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(view_query)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No sessions found.");
+                        return;
+                    }
+                    System.out.printf("%-7s | %-10s | %-50s | %-8s | %-8s%n",
+                            "ID", "Date", "Location", "Time In", "Time Out");
+                    System.out.printf("%-7d | %-10s | %-50s | %-8s | %-8s%n",
+                            results.getInt("session_id"),
+                            results.getDate("session_date"),
+                            results.getString("location_name"),
+                            results.getTime("time_in"),
+                            results.getTime("time_out"));
+                }
+            }
+
+            boolean quit = false;
+            while (!quit) {
+                System.out.println("Select which to update");
+                System.out.println("[1] session_date");
+                System.out.println("[2] location_name");
+                System.out.println("[3] time_in");
+                System.out.println("[4] time_out");
+                System.out.println("[5] QUIT");
+
+                int choice = s.nextInt();
+                s.nextLine();
+                String query;
+
+                switch (choice) {
+                    case 1:
+                        query = "UPDATE queueing_sessions SET session_date = ? WHERE session_id = ?";
+                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        break;
+                    case 2:
+                        query = "UPDATE queueing_sessions SET location_name = ? WHERE session_id = ?";
+                        System.out.print("Enter new location name: ");
+                        break;
+                    case 3:
+                        query = "UPDATE queueing_sessions SET time_in = ? WHERE session_id = ?";
+                        System.out.print("Enter new time in (HH:mm:ss): ");
+                        break;
+                    case 4:
+                        query = "UPDATE queueing_sessions SET time_out = ? WHERE session_id = ?";
+                        System.out.print("Enter new time out (HH:mm:ss): ");
+                        break;
+                    case 5:
+                        quit = true;
+                        continue;
+                    default:
+                        System.out.println("Invalid option.");
+                        continue;
+                }
+
+                String value = s.nextLine();
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    statement.setString(1, value);
+                    statement.setInt(2, id);
+                    int rowsUpdated = statement.executeUpdate();
+                    if (rowsUpdated == 0) {
+                        System.out.println("No session updated.");
+                    } else {
+                        System.out.println("Session updated successfully.");
+                    }
+                }
+            }
+        }
+    }
+
+    private static void UPDATE_player(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - Prompt
+        System.out.print("Select PLAYER ID to view and update: ");
+
+        int id = s.nextInt();
+
+        // STEP 2 - Format the View Query
+        String view_query = "SELECT * FROM [TABLE] WHERE [PK] = " + id;
+
+        // STEP 3 - Display the record
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(view_query)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No players found found.");
+                        return;
+                    }
+                    // Print header 
+                    System.out.printf("");
+
+                    // print body
+                    System.out.printf("");
+                }
+            }
+
+
+            // STEP 4 - Prompt which to update
+            boolean quit = false;
+            while (!quit) {
+                System.out.println("Select which to update");
+                System.out.println("[1] ...");
+                System.out.println("[2] ...");
+                System.out.println("[LAST] QUIT");
+     
+
+                int choice = s.nextInt();
+                s.nextLine();
+                String query;
+
+                switch (choice) {
+                    case 1:
+                        query = "UPDATE [RECORD] SET [ROW]= ? WHERE s[Primary key]= ?";
+                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        break;
+                    case 2:
+                        query = "UPDATE [RECORD] SET [ROW] = ? WHERE [Primary key] = ?";
+                        System.out.print("Enter new location name: ");
+                        break;
+                    case 1000000000:
+                        quit = true;
+                        continue;
+                    default:
+                        System.out.println("Invalid option.");
+                        continue;
+                }
+
+                String value = s.nextLine();
+
+                // STEP 5 - Execute
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    statement.setString(1, value);
+                    statement.setInt(2, id);
+                    int rowsUpdated = statement.executeUpdate();
+                    if (rowsUpdated == 0) {
+                        System.out.println("No player updated.");
+                    } else {
+                        System.out.println("Player updated successfully.");
+                    }
+                }
+            }
+        }
+    }
+
+    private static void UPDATE_team(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - Prompt
+        System.out.print("Select TEAM ID to view and update: ");
+
+        int id = s.nextInt();
+
+        // STEP 2 - Format the View Query
+        String view_query = "SELECT * FROM [TABLE] WHERE [PK] = " + id;
+
+        // STEP 3 - Display the record
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(view_query)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No teams found.");
+                        return;
+                    }
+                    // Print header 
+                    System.out.printf("");
+
+                    // print body
+                    System.out.printf("");
+                }
+            }
+
+
+            // STEP 4 - Prompt which to update
+            boolean quit = false;
+            while (!quit) {
+                System.out.println("Select which to update");
+                System.out.println("[1] ...");
+                System.out.println("[2] ...");
+                System.out.println("[LAST] QUIT");
+     
+
+                int choice = s.nextInt();
+                s.nextLine();
+                String query;
+
+                switch (choice) {
+                    case 1:
+                        query = "UPDATE [RECORD] SET [ROW]= ? WHERE s[Primary key]= ?";
+                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        break;
+                    case 2:
+                        query = "UPDATE [RECORD] SET [ROW] = ? WHERE [Primary key] = ?";
+                        System.out.print("Enter new location name: ");
+                        break;
+                    case 1000000000:
+                        quit = true;
+                        continue;
+                    default:
+                        System.out.println("Invalid option.");
+                        continue;
+                }
+
+                String value = s.nextLine();
+
+                // STEP 5 - Execute
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    statement.setString(1, value);
+                    statement.setInt(2, id);
+                    int rowsUpdated = statement.executeUpdate();
+                    if (rowsUpdated == 0) {
+                        System.out.println("No team updated.");
+                    } else {
+                        System.out.println("Team updated successfully.");
+                    }
+                }
+            }
+        }
+    }
+
+    private static void UPDATE_fee(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - Prompt
+        System.out.print("Select FEE ID to view and update: ");
+
+        int id = s.nextInt();
+
+        // STEP 2 - Format the View Query
+        String view_query = "SELECT * FROM [TABLE] WHERE [PK] = " + id;
+
+        // STEP 3 - Display the record
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(view_query)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No transaction found.");
+                        return;
+                    }
+                    // Print header 
+                    System.out.printf("");
+
+                    // print body
+                    System.out.printf("");
+                }
+            }
+
+
+            // STEP 4 - Prompt which to update
+            boolean quit = false;
+            while (!quit) {
+                System.out.println("Select which to update");
+                System.out.println("[1] ...");
+                System.out.println("[2] ...");
+                System.out.println("[LAST] QUIT");
+     
+
+                int choice = s.nextInt();
+                s.nextLine();
+                String query;
+
+                switch (choice) {
+                    case 1:
+                        query = "UPDATE [RECORD] SET [ROW]= ? WHERE s[Primary key]= ?";
+                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        break;
+                    case 2:
+                        query = "UPDATE [RECORD] SET [ROW] = ? WHERE [Primary key] = ?";
+                        System.out.print("Enter new location name: ");
+                        break;
+                    case 1000000000:
+                        quit = true;
+                        continue;
+                    default:
+                        System.out.println("Invalid option.");
+                        continue;
+                }
+
+                String value = s.nextLine();
+
+                // STEP 5 - Execute
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    statement.setString(1, value);
+                    statement.setInt(2, id);
+                    int rowsUpdated = statement.executeUpdate();
+                    if (rowsUpdated == 0) {
+                        System.out.println("No transaction updated.");
+                    } else {
+                        System.out.println("Transaction updated successfully.");
+                    }
+                }
+            }
+        }
+    }
+    
+    /*
+    DELETE FUNCTIONS
+    Display the thing to be deleted and then delete
+    */
+    private static void DELETE_session(Scanner s, String url, String username, String password) throws Exception {
+        System.out.print("Select SESSION ID to view and delete: ");
+        int id = s.nextInt();
+        String query_view = "SELECT * FROM queueing_sessions WHERE session_id = " + id;
+        String query_delete = "DELETE FROM queueing_sessions WHERE session_id = " + id;
+
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(query_view)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No sessions found.");
+                        return;
+                    }
+                    System.out.printf("%-7s | %-10s | %-50s | %-8s | %-8s%n",
+                            "ID", "Date", "Location", "Time In", "Time Out");
+                    System.out.printf("%-7d | %-10s | %-50s | %-8s | %-8s%n",
+                            results.getInt("session_id"),
+                            results.getDate("session_date"),
+                            results.getString("location_name"),
+                            results.getTime("time_in"),
+                            results.getTime("time_out"));
+                }
+            }
+
+            try (PreparedStatement statement = connection.prepareStatement(query_delete)) {
+                if (statement.executeUpdate() == 0) {
+                    System.out.println("No session deleted.");
+                } else {
+                    System.out.println("Session deleted successfully.");
+                }
+            }
+        }
+    }
+
+    private static void DELETE_player(Scanner s, String url, String username, String password) throws Exception {
+
+        // STEP 1 - Prompt
+        System.out.print("Select PLAYER ID to view and delete: ");
+        int id = s.nextInt();
+        String query_view = "SELECT * FROM [RECORD] WHERE [PK] = " + id;
+        String query_delete = "DELETE FROM [RECORD] WHERE [PK] = " + id;
+
+        // STEP 2 - Execute the View
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(query_view)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No player found.");
+                        return;
+                    }
+                    // Print Header
+                    System.out.printf("");
+                    // Print Contents
+                    System.out.printf("");
+                }
+            }
+
+            // STEP 3 - Execute the Delete
+            try (PreparedStatement statement = connection.prepareStatement(query_delete)) {
+                if (statement.executeUpdate() == 0) {
+                    System.out.println("No player deleted.");
+                } else {
+                    System.out.println("Player deleted successfully.");
+                }
+            }
+        }
+    }
+
+    private static void DELETE_team(Scanner s, String url, String username, String password) throws Exception {
+
+        // STEP 1 - Prompt
+        System.out.print("Select TEAM ID to view and delete: ");
+        int id = s.nextInt();
+        String query_view = "SELECT * FROM [RECORD] WHERE [PK] = " + id;
+        String query_delete = "DELETE FROM [RECORD] WHERE [PK] = " + id;
+
+        // STEP 2 - Execute the View
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(query_view)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No team found.");
+                        return;
+                    }
+                    // Print Header
+                    System.out.printf("");
+                    // Print Contents
+                    System.out.printf("");
+                }
+            }
+
+            // STEP 3 - Execute the Delete
+            try (PreparedStatement statement = connection.prepareStatement(query_delete)) {
+                if (statement.executeUpdate() == 0) {
+                    System.out.println("No team deleted.");
+                } else {
+                    System.out.println("Team deleted successfully.");
+                }
+            }
+        }
+    }
+
+    private static void DELETE_transaction(Scanner s, String url, String username, String password) throws Exception {
+
+        // STEP 1 - Prompt
+        System.out.print("Select FEE ID to view and delete: ");
+        int id = s.nextInt();
+        String query_view = "SELECT * FROM [RECORD] WHERE [PK] = " + id;
+        String query_delete = "DELETE FROM [RECORD] WHERE [PK] = " + id;
+
+        // STEP 2 - Execute the View
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(query_view)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No transaction found.");
+                        return;
+                    }
+                    // Print Header
+                    System.out.printf("");
+                    // Print Contents
+                    System.out.printf("");
+                }
+            }
+
+            // STEP 3 - Execute the Delete
+            try (PreparedStatement statement = connection.prepareStatement(query_delete)) {
+                if (statement.executeUpdate() == 0) {
+                    System.out.println("No transaction deleted.");
+                } else {
+                    System.out.println("Transaction deleted successfully.");
+                }
+            }
+        }
+    }
+
+
+    /*
+    REPORTS una yaha
+    */
     private static void court_and_match_report(Scanner s, String url, String username, String password) throws Exception {
          // STEP 1, SET UP YOUR INPUTS
         System.out.print("Enter Year: ");
@@ -20,7 +805,7 @@ public class badmintonDBMS {
                 "qs.time_in, qs.time_out, " +
                 "ROUND(TIME_TO_SEC(TIMEDIFF(qs.time_out, qs.time_in)) / 3600, 2) AS rental_hours, " +
                 "COUNT(DISTINCT qm.match_id) AS num_matches " +
-                "FROM queueingsessions qs " +
+                "FROM queueings_essions qs " +
                 "LEFT JOIN queueing_match qm ON qs.session_id = qm.session_id " +
                 "WHERE YEAR(qs.session_date) = " + year + " " +
                 "AND MONTH(qs.session_date) = "  + month + " " +
@@ -87,7 +872,7 @@ public class badmintonDBMS {
             "WITH player_win_rate AS (" +  
                 "SELECT		p.player_id, p.skill_level," +
 							"ROUND((SUM(tp.is_winner='Winner')/COUNT(tp.match_id))*100, 2) as win_rate" +
-                "FROM		playerrecord p" +
+                "FROM		player_record p" +
                 "JOIN		team_partners tp ON p.player_id = tp.player_id" +
                 "JOIN		queueing_match qm ON tp.match_id = qm.match_id" +
                 "JOIN		queueingsessions qs ON qm.session_id = qs.session_id" +
@@ -99,7 +884,7 @@ public class badmintonDBMS {
             
             "SELECT pr.player_name, pw.win_rate" +
             "FROM player_win_rate pw" +
-            "JOIN playerrecord pr ON pw.player_id=pr.player_id;";
+            "JOIN player_record pr ON pw.player_id=pr.player_id;";
 
         try (Connection connection = DriverManager.getConnection(url, username, password);
 
@@ -131,7 +916,7 @@ public class badmintonDBMS {
             "WITH player_win_rate AS ( " +
                 "SELECT		p.player_id, p.skill_level, " +
                             "ROUND((SUM(tp.is_winner='Winner')/COUNT(tp.match_id))*100, 2) as win_rate " +
-                "FROM		playerrecord p " +
+                "FROM		player_record p " +
                 "JOIN		team_partners tp ON p.player_id = tp.player_id " +
                 "JOIN		queueing_match qm ON tp.match_id = qm.match_id " +
                 "JOIN		queueingsessions qs ON qm.session_id = qs.session_id " +
@@ -167,10 +952,10 @@ public class badmintonDBMS {
         // LOG IN CODE
         String url = "jdbc:mysql://localhost:3306/badmintonDB";
         String username = "root";
-        String password = "poopoo";
+        String password = "haha no password imnida";
         Scanner s = new Scanner(System.in);
 
-        court_and_match_report(s, url, username, password);
+        // TEST CODE HERE
 
        
     }

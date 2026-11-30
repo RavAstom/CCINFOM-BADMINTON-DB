@@ -9,12 +9,12 @@ USE `badmintonDB`;
 DROP TABLE IF EXISTS `team_partners`;
 DROP TABLE IF EXISTS `fees`;
 DROP TABLE IF EXISTS `queueing_match`;
-DROP TABLE IF EXISTS `playerrecord`;
+DROP TABLE IF EXISTS `player_record`;
 DROP TABLE IF EXISTS `team`;
-DROP TABLE IF EXISTS `queueingsessions`;
+DROP TABLE IF EXISTS `queueing_sessions`;
 
--- playerrecord Table Creation
-CREATE TABLE `playerrecord`
+-- player_record Table Creation
+CREATE TABLE `player_record`
 (
     `player_id`   INT(10)     NOT NULL,
     `player_name` VARCHAR(45) NOT NULL,
@@ -22,9 +22,9 @@ CREATE TABLE `playerrecord`
     PRIMARY KEY (`player_id`)
 );
 
--- playerrecord Data Dumping
-LOCK TABLES `playerrecord` WRITE;
-INSERT INTO `playerrecord` (`player_id`, `player_name`, `skill_level`) VALUES 
+-- player_record Data Dumping
+LOCK TABLES `player_record` WRITE;
+INSERT INTO `player_record` (`player_id`, `player_name`, `skill_level`) VALUES 
 (0001,'Gustave','Advanced'),
 (0002,'Maelle','Intermediate'),
 (0003,'Lune','Intermediate'),
@@ -38,7 +38,7 @@ INSERT INTO `playerrecord` (`player_id`, `player_name`, `skill_level`) VALUES
 UNLOCK TABLES;
 
 -- queuingsessions Table Creation
-CREATE TABLE `queueingsessions`
+CREATE TABLE `queueing_sessions`
 (
     `session_id`    INT(10)     NOT NULL,
     `session_date`  DATE        NOT NULL,
@@ -48,8 +48,8 @@ CREATE TABLE `queueingsessions`
     PRIMARY KEY(`session_id`)
 );
 
-LOCK TABLES `queueingsessions` WRITE;
-INSERT INTO `queueingsessions` (`session_id`, `session_date`, `location_name`, `time_in`, `time_out`) VALUES
+LOCK TABLES `queueing_sessions` WRITE;
+INSERT INTO `queueing_sessions` (`session_id`, `session_date`, `location_name`, `time_in`, `time_out`) VALUES
 (0001, '2026-11-28', 'Malate District Public Court', '13:00:00', '19:00:00'),
 (0002, '2026-11-28', 'Barangay Hall Court Commonwealth', '12:30:00', '21:00:00'),
 (0003, '2026-11-30', 'Rental Court ni Rigby', '09:15:00', '15:00:00'),
@@ -96,7 +96,7 @@ CREATE TABLE `queueing_match`
     `match_id`   INT(10) NOT NULL,
     `session_id` INT(10) NOT NULL, 
     PRIMARY KEY (`match_id`),
-    FOREIGN KEY (`session_id`) REFERENCES `queueingsessions` (`session_id`)
+    FOREIGN KEY (`session_id`) REFERENCES `queueing_sessions` (`session_id`)
 );
 
 -- queuing_match Data Dumping
@@ -116,7 +116,7 @@ CREATE TABLE `team_partners`
     `is_winner` ENUM("Winner", "Loser") NOT NULL,
     PRIMARY KEY (`team_id`,`player_id`, `match_id`),
     FOREIGN KEY (`team_id`)   REFERENCES `team` (`team_id`),
-    FOREIGN KEY (`player_id`) REFERENCES `playerrecord` (`player_id`),
+    FOREIGN KEY (`player_id`) REFERENCES `player_record` (`player_id`),
     FOREIGN KEY (`match_id`)  REFERENCES `queueing_match` (`match_id`)
 );
 
@@ -149,8 +149,8 @@ CREATE TABLE `fees`
     `payment_mode` ENUM("Cash", "GCash", "Maya", "Bank Transfer") NULL,
     `payment_status` ENUM("Paid", "Unpaid") NOT NULL,
     PRIMARY KEY (`player_id`, `session_id`),
-    FOREIGN KEY (`player_id`) REFERENCES `playerrecord`(`player_id`),
-    FOREIGN KEY(`session_id`) REFERENCES `queueingsessions`(`session_id`)
+    FOREIGN KEY (`player_id`) REFERENCES `player_record`(`player_id`),
+    FOREIGN KEY(`session_id`) REFERENCES `queueing_sessions`(`session_id`)
 );
 
 LOCK TABLES `fees` WRITE;
