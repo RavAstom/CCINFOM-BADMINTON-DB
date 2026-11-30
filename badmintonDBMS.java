@@ -63,14 +63,19 @@ public class badmintonDBMS {
 
     private static void CREATE_player(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
-
+        System.out.print("Enter Name: ");
+        int name = s.nextLine();
+        System.out.print("Enter Skill Level: ");
+        int lvl = s.nextLine();
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
 
         // STEP 3 - (Get next primary key, doesnt work for composite keys)
-        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_id " +
-                              "FROM [INSERT TABLE HERE]";
+        String get_next_id  = "SELECT COALESCE(MAX(player_id), 0) + 1 AS next_id " +
+                              "FROM playerrecord";
         // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
-        String query = "";
+        String query = "INSERT INTO playerrecord " +
+                       "(player_id, player_name, skill_level) " +
+                       "VALUES (?, ?, ?, ?, ?)";
 
         // STEP 5 - Execute
         try (Connection connection = DriverManager.getConnection(url, username, password);
@@ -85,6 +90,8 @@ public class badmintonDBMS {
             // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
             // its like printf but weird
             statement.setInt(1, next_id);
+            statement.setString(2, player_name);
+            statement.setString(3, skill_level);
 
             int rowsInserted = statement.executeUpdate();
             System.out.println(rowsInserted + " player entered successfully.");
@@ -213,7 +220,7 @@ public class badmintonDBMS {
         System.out.println("Choose Option to View Player");
         System.out.println("[1] View single entry");
         System.out.println("[2] View all");
-        System.out.println("[3] View all with filter ([ENTER FILTER])\n");
+        System.out.println("[3] View all with filter (Select player list based on skill level)\n");
 
         int choice = s.nextInt();
         String query;
@@ -223,13 +230,23 @@ public class badmintonDBMS {
             case 1:
                 System.out.print("Enter Player ID: ");
                 int id = s.nextInt();
-                query = "SELECT * FROM [INSERT TABLE HERE] WHERE [PRIMARY KEY] = " + id;
+                query = "SELECT * FROM playerrecord WHERE player_id = " + id;
                 break;
             case 2:
-                query = "SELECT * FROM [INSERT TABLE HERE]";
+                query = "SELECT * FROM playerrecord";
                 break;
             case 3:
-                query = "SELECT * FROM [INSERT TABLE HERE] ";
+                System.out.print("Enter Player Skill Level (Beginner, Intermediate or Advanced): ");
+                String level = s.nextLine();
+
+                if (level.equalsIgnoreCase("Advanced") == false && 
+                    level.equalsIgnoreCase("Intermediate") == false && 
+                    level.equalsIgnoreCase("Beginner") == false) {
+                        System.out.println("Invalid skill level.");
+                        return;
+                    }
+
+                query = "SELECT * FROM playerrecord WHERE skill_level = " + level;
                 break;
             default:
                 System.out.println("Invalid option.");
@@ -241,11 +258,15 @@ public class badmintonDBMS {
              PreparedStatement statement = connection.prepareStatement(query)) {
 
             try (ResultSet results = statement.executeQuery()) {
-                System.out.printf("");
+                System.out.printf("%-7s | %-20s | %-15s%n",
+                        "ID", "Player Name", "Skill Level");
                 boolean found = false;
                 while (results.next()) {
                     found = true;
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-20s | %-15s%n",
+                            results.getInt("player_id"),
+                            results.getString("player_name"),
+                            results.getString("skill_level"));
                 }
                 if (!found) {
                     System.out.println("No players found.");
@@ -436,7 +457,7 @@ public class badmintonDBMS {
         int id = s.nextInt();
 
         // STEP 2 - Format the View Query
-        String view_query = "SELECT * FROM [TABLE] WHERE [PK] = " + id;
+        String view_query = "SELECT * FROM playerrecord WHERE player_id = " + id;
 
         // STEP 3 - Display the record
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
@@ -447,10 +468,14 @@ public class badmintonDBMS {
                         return;
                     }
                     // Print header 
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-20s | %-15s%n",
+                        "ID", "Player Name", "Skill Level");
 
                     // print body
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-20s | %-15s%n",
+                            results.getInt("player_id"),
+                            results.getString("player_name"),
+                            results.getString("skill_level"));
                 }
             }
 
@@ -459,9 +484,9 @@ public class badmintonDBMS {
             boolean quit = false;
             while (!quit) {
                 System.out.println("Select which to update");
-                System.out.println("[1] ...");
-                System.out.println("[2] ...");
-                System.out.println("[LAST] QUIT");
+                System.out.println("[1] player_name");
+                System.out.println("[2] skill_level");
+                System.out.println("[3] QUIT");
      
 
                 int choice = s.nextInt();
@@ -470,14 +495,14 @@ public class badmintonDBMS {
 
                 switch (choice) {
                     case 1:
-                        query = "UPDATE [RECORD] SET [ROW]= ? WHERE s[Primary key]= ?";
-                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        query = "UPDATE playerrecord SET player_name = ? WHERE player_id = ?";
+                        System.out.print("Enter new Player Name: ");
                         break;
                     case 2:
-                        query = "UPDATE [RECORD] SET [ROW] = ? WHERE [Primary key] = ?";
-                        System.out.print("Enter new location name: ");
+                        query = "UPDATE playerrecord SET skill_level = ? WHERE player_id = ?";
+                        System.out.print("Update Skill Level: ");
                         break;
-                    case 1000000000:
+                    case 3:
                         quit = true;
                         continue;
                     default:
@@ -691,8 +716,8 @@ public class badmintonDBMS {
         // STEP 1 - Prompt
         System.out.print("Select PLAYER ID to view and delete: ");
         int id = s.nextInt();
-        String query_view = "SELECT * FROM [RECORD] WHERE [PK] = " + id;
-        String query_delete = "DELETE FROM [RECORD] WHERE [PK] = " + id;
+        String query_view = "SELECT * FROM playerrecord WHERE player_id = " + id;
+        String query_delete = "DELETE FROM playerrecord WHERE player_id = " + id;
 
         // STEP 2 - Execute the View
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
@@ -702,10 +727,15 @@ public class badmintonDBMS {
                         System.out.println("No player found.");
                         return;
                     }
-                    // Print Header
-                    System.out.printf("");
-                    // Print Contents
-                    System.out.printf("");
+                    // Print header 
+                    System.out.printf("%-7s | %-20s | %-15s%n",
+                        "ID", "Player Name", "Skill Level");
+
+                    // print body
+                    System.out.printf("%-7s | %-20s | %-15s%n",
+                            results.getInt("player_id"),
+                            results.getString("player_name"),
+                            results.getString("skill_level"));
                 }
             }
 
@@ -909,14 +939,16 @@ public class badmintonDBMS {
 
             // STEP 4 PRINT AND FORMAT
 
-            System.out.printf("%-15s | %-10s%n",
-                    "Player Name", "Win Rate");
+            System.out.printf("%-7s | %-20s | %-15s%n",
+                "ID", "Player Name", "Skill Level");
             while (results.next()) {
-                System.out.printf("%-15s | %-15s | %20s%n",
-                        results.getString("player_name"),
-                        results.getInt("win_rate")
+                System.out.printf("%-7s | %-20s | %-15s%n",
+                    results.getInt("player_id"),
+                    results.getString("player_name"),
+                    results.getString("skill_level")
                     );
             }
+                    
         }
     }
 
