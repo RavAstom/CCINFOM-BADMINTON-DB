@@ -50,11 +50,16 @@ CREATE TABLE `queueing_sessions`
 
 LOCK TABLES `queueing_sessions` WRITE;
 INSERT INTO `queueing_sessions` (`session_id`, `session_date`, `location_name`, `time_in`, `time_out`) VALUES
-(0001, '2026-11-28', 'Malate District Public Court', '13:00:00', '19:00:00'),
-(0002, '2026-11-28', 'Barangay Hall Court Commonwealth', '12:30:00', '21:00:00'),
-(0003, '2026-11-30', 'Rental Court ni Rigby', '09:15:00', '15:00:00'),
-(0004, '2026-12-03', '888 Rooftop Bar and Rental Court', '10:00:00', '16:00:00'),
-(0005, '2026-12-12', 'Sunset Side Park and Courts', '11:00:00', '15:00:00');
+(0001, '2025-11-28', 'Malate District Public Court', '13:00:00', '19:00:00'),
+(0002, '2025-11-28', 'Barangay Hall Court Commonwealth', '12:30:00', '21:00:00'),
+(0003, '2025-11-30', 'Rental Court ni Rigby', '09:15:00', '15:00:00'),
+(0004, '2025-12-03', '888 Rooftop Bar and Rental Court', '10:00:00', '16:00:00'),
+(0005, '2025-12-12', 'Sunset Side Park and Courts', '11:00:00', '15:00:00'),
+(0006, '2026-11-28', 'Renaissance Public Court', '13:00:00', '19:00:00'),
+(0007, '2026-11-28', 'World View Skies Sports Center', '12:30:00', '21:00:00'),
+(0008, '2026-11-30', 'Mall of Asia Arena', '09:15:00', '15:00:00'),
+(0009, '2026-12-03', 'Rising Sun Beach Resort', '10:00:00', '16:00:00'),
+(0010, '2026-12-15', 'Sunset Side Park and Courts', '11:00:00', '15:00:00');
 UNLOCK TABLES;
 
 -- team Table Creation
