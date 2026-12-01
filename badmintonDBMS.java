@@ -64,9 +64,9 @@ public class badmintonDBMS {
     private static void CREATE_player(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
         System.out.print("Enter Name: ");
-        int name = s.nextLine();
+        String name = s.nextLine();
         System.out.print("Enter Skill Level: ");
-        int lvl = s.nextLine();
+        String lvl = s.nextLine();
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
 
         // STEP 3 - (Get next primary key, doesnt work for composite keys)
@@ -101,7 +101,7 @@ public class badmintonDBMS {
     private static void CREATE_team(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
         System.out.print("Enter Team Name: ");
-        int t_name = s.nextLine();
+        String t_name = s.nextLine();
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
 
         // STEP 3 - (Get next primary key, doesnt work for composite keys)
@@ -144,7 +144,7 @@ public class badmintonDBMS {
         System.out.print("Enter game status (Winner	or Loser): ");
         String isWin = s.nextLine().trim();
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc
-		String formattedWin = isWinner.substring(0, 1).toUpperCase() + isWinner.substring(1).toLowerCase();
+		String formattedWin = isWin.substring(0, 1).toUpperCase() + isWin.substring(1).toLowerCase();
 
         // STEP 3 - (Get next primary key, doesnt work for composite keys)
         
@@ -155,13 +155,13 @@ public class badmintonDBMS {
 
         // STEP 5 - Execute
         try (Connection connection = DriverManager.getConnection(url, username, password);
-            Statement id_Statement = connection.createStatement();
+             java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
 
             // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
             // its like printf but weird
-            statement.setInt(1, team_id);
-			statement.setInt(2, player_id);
-			statement.setInt(3, match_id);
+            statement.setInt(1, t_id);
+			statement.setInt(2, p_id);
+			statement.setInt(3, m_id);
 			statement.setString(4, formattedWin);
 
             int rowsInserted = statement.executeUpdate();
@@ -172,7 +172,8 @@ public class badmintonDBMS {
     private static void CREATE_match(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
 		System.out.print("Enter Session ID: ");
-        int sess_id = s.nextLine();
+        int sess_id = s.nextInt();
+		s.nextLine();
 	
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
 
@@ -390,6 +391,8 @@ public class badmintonDBMS {
                 query = "SELECT * FROM team";
                 break;
             case 3:
+				System.out.print("Enter Team Name: ");
+                String name = s.nextLine();
                 query = "SELECT * FROM team WHERE team_name = " + name + " ORDER BY team_id"; // I'll leave this one since team table filter is still undefined -Lance
                 break;
             default:
@@ -445,7 +448,7 @@ public class badmintonDBMS {
                 break;
             case 3:
                 System.out.print("Enter Match ID: ");
-                int m_id = s.nextInt();
+                m_id = s.nextInt();
                 query = "SELECT * FROM team_partners WHERE match_id = " + m_id + "ORDER BY team_id, player_id"; 
                 break;
             default:
@@ -467,7 +470,7 @@ public class badmintonDBMS {
 									 results.getInt("team_id"),
 									 results.getInt("player_id"),
                           			 results.getInt("match_id"),
-									 results.getString("is_winner"),
+									 results.getString("is_winner"));
                 }
                 if (!found) {
                     System.out.println("No team partners found.");
@@ -499,7 +502,7 @@ public class badmintonDBMS {
                 break;
             case 3:
 				System.out.print("Enter Session ID: ");
-                int id = s.nextInt();
+                id = s.nextInt();
                 query = "SELECT * FROM queueing_match WHERE session_id = " + id + " ORDER BY match_id"; 
                 break;
             default:
@@ -888,7 +891,9 @@ public class badmintonDBMS {
                 // STEP 5 - Execute
                 try (PreparedStatement statement = connection.prepareStatement(query)) {
                     statement.setString(1, value);
-                    statement.setInt(2, id);
+                    statement.setInt(2, t_id);   
+                    statement.setInt(3, p_id);   
+                    statement.setInt(4, m_id); 
                     int rowsUpdated = statement.executeUpdate();
                     if (rowsUpdated == 0) {
                         System.out.println("No team partners updated.");
@@ -919,12 +924,12 @@ public class badmintonDBMS {
                     }
                     // Print header 
                     System.out.printf("%-15s | %-15s%n",
-                        "Match ID", "Session ID"););
+                        "Match ID", "Session ID");
 
                     // print body
                     System.out.printf("%-15s | %-15s%n",
                             results.getInt("match_id"),
-                            results.getInt("session_id");
+                            results.getInt("session_id"));
                 }
             }
 
@@ -946,9 +951,8 @@ public class badmintonDBMS {
                         System.out.print("Enter new Session ID: ");
                         break;
                     case 2:
-                        query = true;
+                        quit = true;
                         continue;
-                        break;
                     default:
                         System.out.println("Invalid option.");
                         continue;
@@ -1243,11 +1247,11 @@ public class badmintonDBMS {
                     }
                     // Print header 
                     System.out.printf("%-15s | %-15s%n",
-                        "Match ID", "Session ID"););
+                        "Match ID", "Session ID");
                     // Print contents
                     System.out.printf("%-15s | %-15s%n",
                             results.getInt("match_id"),
-                            results.getInt("session_id");
+                            results.getInt("session_id"));
                 }
             }
 
