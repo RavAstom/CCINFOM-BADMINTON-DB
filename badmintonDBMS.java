@@ -134,28 +134,45 @@ public class badmintonDBMS {
 
     private static void CREATE_transaction(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+        System.out.print("Enter Player ID: ");
+        int p_id = s.nextInt();
+        System.out.print("Enter Session ID: ");
+        int s_id = s.nextInt();
+        System.out.print("Enter Number of Matches: ");
+        int num_matches = s.nextInt();
+        System.out.print("Enter Game Fee: ");
+        double g_fee = s.nextDouble();
+        System.out.print("Enter Court Fee: ");
+        double c_fee = s.nextDouble();
+        s.nextLine();
+        System.out.print("Enter Payment Status (Paid or Unpaid): ");
+        String status = s.nextLine();
+        System.out.print("Enter Mode of Payment (Cash, GCash, Maya, Bank Transfer): ");
+        String mode = s.nextLine();
 
         // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
 
         // STEP 3 - (Get next primary key, doesnt work for composite keys)
-        String get_next_id  = "SELECT COALESCE(MAX(session_id), 0) + 1 AS next_id " +
-                              "FROM [INSERT TABLE HERE]";
+
         // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
-        String query = "";
+        String query = "INSERT INTO fees " +
+                "(player_id, session_id, number_of_matches, game_fee, court_fee, payment_status, payment_mode) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         // STEP 5 - Execute
         try (Connection connection = DriverManager.getConnection(url, username, password);
-            Statement id_Statement = connection.createStatement();
-            ResultSet id_Result = id_Statement.executeQuery(get_next_id);
-            java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
-            int next_id = 1; // Optional
-            if (id_Result.next()) {
-                next_id = id_Result.getInt("next_id");
-            }
+                java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
 
-            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
+            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark
+            // Number (1-based indexing), what to replace it with)
             // its like printf but weird
-            statement.setInt(1, next_id);
+            statement.setInt(1, p_id);
+            statement.setInt(2, s_id);
+            statement.setInt(3, num_matches);
+            statement.setDouble(4, g_fee);
+            statement.setDouble(5, c_fee);
+            statement.setString(6, status);
+            statement.setString(7, mode);
 
             int rowsInserted = statement.executeUpdate();
             System.out.println(rowsInserted + " transaction entered successfully.");
@@ -330,12 +347,12 @@ public class badmintonDBMS {
     }
 
     private static void VIEW_fees(Scanner s, String url, String username, String password) throws Exception {
-        
+
         // STEP 1 - Prompt user
         System.out.println("Choose Option to View Fee");
         System.out.println("[1] View single entry");
         System.out.println("[2] View all");
-        System.out.println("[3] View all with filter ([ENTER FILTER])\n");
+        System.out.println("[3] View all with filter (Select fee records based on payment status)\n");
 
         int choice = s.nextInt();
         String query;
@@ -343,16 +360,26 @@ public class badmintonDBMS {
         // STEP 2 - Make query
         switch (choice) {
             case 1:
-                System.out.print("Enter Fee ID: ");
+                System.out.print("Enter Player ID: ");
                 int id = s.nextInt();
-                query = "SELECT * FROM [INSERT TABLE HERE] WHERE [PRIMARY KEY] = " + id;
+                query = "SELECT * FROM fees WHERE player_id = " + id;
                 break;
             case 2:
-                query = "SELECT * FROM [INSERT TABLE HERE]";
+                query = "SELECT * FROM fees";
                 break;
             case 3:
-                query = "SELECT * FROM [INSERT TABLE HERE] ";
+                System.out.print("Enter payment status: ");
+                String status = s.nextLine();
+
+                if (status.equalsIgnoreCase("Paid") == false &&
+                    status.equalsIgnoreCase("Unpaid") == false) {
+                    System.out.println("Invalid payment status.");
+                    return;
+                }
+
+                query = "SELECT * FROM fees WHERE payment_status = '" + status + "'";
                 break;
+
             default:
                 System.out.println("Invalid option.");
                 return;
@@ -360,14 +387,23 @@ public class badmintonDBMS {
 
         // STEP 3 - Execute and format
         try (Connection connection = DriverManager.getConnection(url, username, password);
-             PreparedStatement statement = connection.prepareStatement(query)) {
+                PreparedStatement statement = connection.prepareStatement(query)) {
 
             try (ResultSet results = statement.executeQuery()) {
-                System.out.printf("");
+                System.out.printf("%-7s | %-7s | %-7s | %-8s | %-8s | %-9s | %-10s%n",
+                        "Player ID", "Session ID", "Matches", "Game Fee", "Court Fee", "Payment Status",
+                        "Payment Mode");
                 boolean found = false;
                 while (results.next()) {
                     found = true;
-                    System.out.printf("");
+                    System.out.printf(" %-7s | %-7s | %-7s | %-8s | %-8s | %-9s | %-10s%n",
+                            results.getInt("player_id"),
+                            results.getInt("session_id"),
+                            results.getInt("number_of_matches"),
+                            results.getDouble("game_fee"),
+                            results.getDouble("court_fee"),
+                            results.getString("payment_status"),
+                            results.getString("payment_mode"));
                 }
                 if (!found) {
                     System.out.println("No transaction found.");
@@ -607,12 +643,12 @@ public class badmintonDBMS {
 
     private static void UPDATE_fee(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - Prompt
-        System.out.print("Select FEE ID to view and update: ");
+        System.out.print("Select PLAYER ID to view and update: ");
 
         int id = s.nextInt();
 
         // STEP 2 - Format the View Query
-        String view_query = "SELECT * FROM [TABLE] WHERE [PK] = " + id;
+        String view_query = "SELECT * FROM fees WHERE player_id = " + id;
 
         // STEP 3 - Display the record
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
@@ -622,23 +658,33 @@ public class badmintonDBMS {
                         System.out.println("No transaction found.");
                         return;
                     }
-                    // Print header 
-                    System.out.printf("");
+                    // Print header
+                    System.out.printf("%-7s | %-7s | %-7s | %-8s | %-8s | %-9s | %-10s%n " +
+                            "Player ID", "Session ID", "Matches", "Game Fee", "Court Fee", "Payment Status",
+                            "Payment Mode");
 
                     // print body
-                    System.out.printf("");
+                    System.out.printf("%-7s | %-7s | %-7s | %-8s | %-8s | %-9s | %-10s%n " + 
+                            results.getInt("player_id"),
+                            results.getInt("session_id"),
+                            results.getInt("number_of_matches"),
+                            results.getDouble("game_fee"),
+                            results.getDouble("court_fee"),
+                            results.getString("payment_status"),
+                            results.getString("payment_mode"));
                 }
             }
-
 
             // STEP 4 - Prompt which to update
             boolean quit = false;
             while (!quit) {
-                System.out.println("Select which to update");
-                System.out.println("[1] ...");
-                System.out.println("[2] ...");
-                System.out.println("[LAST] QUIT");
-     
+                System.out.println("Select which to update"); // i'm not sure if i should also include session id here ; ;
+                System.out.println("[1] number_of_matches");
+                System.out.println("[2] game_fee");
+                System.out.println("[3] court_fee");
+                System.out.println("[4] payment_status");
+                System.out.println("[5] payment_mode");
+                System.out.println("[6] QUIT");
 
                 int choice = s.nextInt();
                 s.nextLine();
@@ -646,14 +692,26 @@ public class badmintonDBMS {
 
                 switch (choice) {
                     case 1:
-                        query = "UPDATE [RECORD] SET [ROW]= ? WHERE s[Primary key]= ?";
-                        System.out.print("Enter new date (YYYY-MM-DD): ");
+                        query = "UPDATE fees SET number_of_matches = ? WHERE player_id = ?";
+                        System.out.print("Enter new number of matches: ");
                         break;
                     case 2:
-                        query = "UPDATE [RECORD] SET [ROW] = ? WHERE [Primary key] = ?";
-                        System.out.print("Enter new location name: ");
+                        query = "UPDATE fees SET game_fee = ? WHERE player_id = ?";
+                        System.out.print("Enter new game fee: ");
                         break;
-                    case 1000000000:
+                    case 3:
+                        query = "UPDATE fees SET court_fee = ? WHERE player_id = ?";
+                        System.out.print("Enter new court fee: ");
+                        break;
+                    case 4:
+                        query = "UPDATE fees SET payment_status = ? WHERE player_id = ?";
+                        System.out.print("Enter new payment status: ");
+                        break;
+                    case 5:
+                        query = "UPDATE fees SET payment_mode = ? WHERE player_id = ?";
+                        System.out.print("Enter new payment mode: ");
+                        break;
+                    case 6:
                         quit = true;
                         continue;
                     default:
@@ -796,10 +854,10 @@ public class badmintonDBMS {
     private static void DELETE_transaction(Scanner s, String url, String username, String password) throws Exception {
 
         // STEP 1 - Prompt
-        System.out.print("Select FEE ID to view and delete: ");
+        System.out.print("Select PLAYER ID to view and delete: ");
         int id = s.nextInt();
-        String query_view = "SELECT * FROM [RECORD] WHERE [PK] = " + id;
-        String query_delete = "DELETE FROM [RECORD] WHERE [PK] = " + id;
+        String query_view = "SELECT * FROM fees WHERE player_id = " + id;
+        String query_delete = "DELETE FROM fees WHERE player_id = " + id;
 
         // STEP 2 - Execute the View
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
@@ -809,10 +867,21 @@ public class badmintonDBMS {
                         System.out.println("No transaction found.");
                         return;
                     }
-                    // Print Header
-                    System.out.printf("");
-                    // Print Contents
-                    System.out.printf("");
+
+                    // Print header
+                    System.out.printf("%-7s | %-7s | %-7s | %-8s | %-8s | %-9s | %-10s%n " +
+                            "Player ID", "Session ID", "Matches", "Game Fee", "Court Fee", "Payment Status",
+                            "Payment Mode");
+
+                    // print body
+                    System.out.printf("%-7s | %-7s | %-7s | %-8s | %-8s | %-9s | %-10s%n " + 
+                            results.getInt("player_id"),
+                            results.getInt("session_id"),
+                            results.getInt("number_of_matches"),
+                            results.getDouble("game_fee"),
+                            results.getDouble("court_fee"),
+                            results.getString("payment_status"),
+                            results.getString("payment_mode"));
                 }
             }
 
@@ -826,7 +895,6 @@ public class badmintonDBMS {
             }
         }
     }
-
 
     /*
     REPORTS una yaha
@@ -898,10 +966,10 @@ public class badmintonDBMS {
 
             // STEP 3 PRINT AND FORMAT
 
-            System.out.printf("%-15s | %-7s | %-7s | %-10s | %7s | %8s | %9s | %10s%n",
+            System.out.printf("%-15s | %-7s | %-7s | %-10s | %-7s | %-8s | %-8s | %-10s%n",
                     "Player", "Player ID", "Session", "Date", "Matches", "Game Fee", "Court Fee", "Total Fees");
             while (results.next()) {
-                System.out.printf("%-15s | %-7s | %-7s | %-10s | %7s | %8.2f | %9.2f | %10.2f%n",
+                System.out.printf("%-15s | %-7s | %-7s | %-10s | %-7s | %-8.2f | %-8.2f | %-10.2f%n",
                         results.getString("player_name"),
                         results.getInt("player_id"),
                         results.getInt("session_id"),
