@@ -132,6 +132,78 @@ public class badmintonDBMS {
         }
     }
 
+	private static void CREATE_partners(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+		System.out.print("Enter Team ID: ");
+        int t_id = s.nextInt();
+        System.out.print("Enter Player ID: ");
+        int p_id = s.nextInt();
+        System.out.print("Enter Match ID: ");
+        int m_id = s.nextInt();
+		s.nextLine();
+        System.out.print("Enter game status (Winner	or Loser): ");
+        String isWin = s.nextLine().trim();
+        // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc
+		String formattedWin = isWinner.substring(0, 1).toUpperCase() + isWinner.substring(1).toLowerCase();
+
+        // STEP 3 - (Get next primary key, doesnt work for composite keys)
+        
+        // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
+        String query = "INSERT INTO team_partners" +
+						"(team_id, player_id, match_id, is_winner) " +
+						"VALUES (?, ?, ?, ?)";
+
+        // STEP 5 - Execute
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            Statement id_Statement = connection.createStatement();
+
+            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
+            // its like printf but weird
+            statement.setInt(1, team_id);
+			statement.setInt(2, player_id);
+			statement.setInt(3, match_id);
+			statement.setString(4, formattedWin);
+
+            int rowsInserted = statement.executeUpdate();
+            System.out.println(rowsInserted + " team partners entered successfully.");
+        }
+    }
+
+    private static void CREATE_match(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
+		System.out.print("Enter Session ID: ");
+        int sess_id = s.nextLine();
+	
+        // STEP 2 - (OPTIONAL: FORMAT INPUTS. Concatenate DD-MM-YYYY etc)
+
+        // STEP 3 - (Get next primary key, doesnt work for composite keys)
+        String get_next_id  = "SELECT COALESCE(MAX(match_id), 0) + 1 AS next_id " +
+                              "FROM queueing_match";
+        // Step 4 - Set up query (Use '?' for missing values, to be filled up in step 6)
+        String query = "INSERT INTO queueing_match " +
+                       "(match_id, session_id) " +
+                       "VALUES (?, ?)";
+
+        // STEP 5 - Execute
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            Statement id_Statement = connection.createStatement();
+            ResultSet id_Result = id_Statement.executeQuery(get_next_id);
+            java.sql.PreparedStatement statement = connection.prepareStatement(query)) {
+            int next_id = 1; // Optional
+            if (id_Result.next()) {
+                next_id = id_Result.getInt("next_id");
+            }
+
+            // STEP 6 - Use statement.setInt/.setString in the format of (int Question Mark Number (1-based indexing), what to replace it with)
+            // its like printf but weird
+            statement.setInt(1, next_id);
+			statement.setInt(2, sess_id);
+
+            int rowsInserted = statement.executeUpdate();
+            System.out.println(rowsInserted + " match entered successfully.");
+        }
+    }
+
     private static void CREATE_transaction(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - GATHER INPUTS avoid asking for PRIMARY KEYS for non composite keys
         System.out.print("Enter Player ID: ");
@@ -302,7 +374,7 @@ public class badmintonDBMS {
         System.out.println("Choose Option to View Team");
         System.out.println("[1] View single entry");
         System.out.println("[2] View all");
-        System.out.println("[3] View all with filter ([ENTER FILTER])\n"); // I'll leave this one since team table filter is still undefined -Lance
+        System.out.println("[3] View all with filter (Select team list based on team name)\n"); 
 
         int choice = s.nextInt();
         String query;
@@ -318,7 +390,7 @@ public class badmintonDBMS {
                 query = "SELECT * FROM team";
                 break;
             case 3:
-                query = "SELECT * FROM [INSERT TABLE HERE] "; // I'll leave this one since team table filter is still undefined -Lance
+                query = "SELECT * FROM team WHERE team_name = " + name + " ORDER BY team_id"; // I'll leave this one since team table filter is still undefined -Lance
                 break;
             default:
                 System.out.println("Invalid option.");
@@ -341,6 +413,116 @@ public class badmintonDBMS {
                 }
                 if (!found) {
                     System.out.println("No teams found.");
+                }
+            }
+        }
+    }
+
+	private static void VIEW_partners(Scanner s, String url, String username, String password) throws Exception {
+        
+        // STEP 1 - Prompt user
+        System.out.println("Choose Option to View Partners");
+        System.out.println("[1] View single entry (by Team ID, Player ID, Match ID)");
+        System.out.println("[2] View all");
+        System.out.println("[3] View all with filter (Select partners list based on match_id)\n");
+
+        int choice = s.nextInt();
+        String query;
+
+        // STEP 2 - Make query
+        switch (choice) {
+            case 1:
+                System.out.print("Enter Team ID: ");
+       			int t_id = s.nextInt();
+        		System.out.print("Enter Player ID: ");
+        		int p_id = s.nextInt();
+        		System.out.print("Enter Match ID: ");
+        		int m_id = s.nextInt();
+                query = "SELECT * FROM team_partners WHERE team_id = " + t_id + " AND player_id = " + p_id + " AND match_id = " + m_id;
+                break;
+            case 2:
+                query = "SELECT * FROM team_partners ORDER BY match_id, team_id, player_id";
+                break;
+            case 3:
+                System.out.print("Enter Match ID: ");
+                int m_id = s.nextInt();
+                query = "SELECT * FROM team_partners WHERE match_id = " + m_id + "ORDER BY team_id, player_id"; 
+                break;
+            default:
+                System.out.println("Invalid option.");
+                return;
+        }
+
+        // STEP 3 - Execute and format
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("%-10s | %-10s | %-10s | %-15s%n",
+								  "Team ID", "Player ID", "Match ID", "Result");
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("%-10s | %-10s | %-10s | %-15s%n",
+									 results.getInt("team_id"),
+									 results.getInt("player_id"),
+                          			 results.getInt("match_id"),
+									 results.getString("is_winner"),
+                }
+                if (!found) {
+                    System.out.println("No team partners found.");
+                }
+            }
+        }
+    }
+
+	private static void VIEW_match(Scanner s, String url, String username, String password) throws Exception {
+        
+        // STEP 1 - Prompt user
+        System.out.println("Choose Option to View Match");
+        System.out.println("[1] View single entry");
+        System.out.println("[2] View all");
+        System.out.println("[3] View all with filter (Select match list based on session id)\n"); 
+
+        int choice = s.nextInt();
+        String query;
+
+        // STEP 2 - Make query
+        switch (choice) {
+            case 1:
+                System.out.print("Enter Match ID: ");
+                int id = s.nextInt();
+                query = "SELECT * FROM queueing_match WHERE match_id = " + id;
+                break;
+            case 2:
+                query = "SELECT * FROM queueing_match";
+                break;
+            case 3:
+				System.out.print("Enter Session ID: ");
+                int id = s.nextInt();
+                query = "SELECT * FROM queueing_match WHERE session_id = " + id + " ORDER BY match_id"; 
+                break;
+            default:
+                System.out.println("Invalid option.");
+                return;
+        }
+
+        // STEP 3 - Execute and format
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("%-15s | %-15s%n",
+                        "Match ID", "Session ID");
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("%-15s | %-15s%n",
+                            results.getInt("match_id"),
+                            results.getInt("session_id"));
+                }
+                if (!found) {
+                    System.out.println("No match found.");
                 }
             }
         }
@@ -641,6 +823,154 @@ public class badmintonDBMS {
         }
     }
 
+	private static void UPDATE_partners(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - Prompt
+        System.out.print("Enter Team ID: ");
+        int t_id = s.nextInt();
+        System.out.print("Enter Player ID: ");
+        int p_id = s.nextInt();
+        System.out.print("Enter Match ID: ");
+        int m_id = s.nextInt();
+        s.nextLine();
+
+        // STEP 2 - Format the View Query
+        String view_query = "SELECT * FROM team_partners WHERE team_id = " + t_id + " AND player_id = " + p_id + " AND match_id = " + m_id;
+
+        // STEP 3 - Display the record
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(view_query)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No team partners found.");
+                        return;
+                    }
+                    // Print header 
+                    System.out.printf("%-10s | %-10s | %-10s | %-15s%n",
+								  "Team ID", "Player ID", "Match ID", "Result");
+
+                    // print body
+                    System.out.printf("%-10s | %-10s | %-10s | %-15s%n",
+									 results.getInt("team_id"),
+									 results.getInt("player_id"),
+                          			 results.getInt("match_id"),
+									 results.getString("is_winner"));
+                }
+            }
+
+
+            // STEP 4 - Prompt which to update
+            boolean quit = false;
+            while (!quit) {
+                System.out.println("Select which to update");
+                System.out.println("[1] is_winner");
+                System.out.println("[2] QUIT");
+     
+
+                int choice = s.nextInt();
+                s.nextLine();
+                String query;
+
+                switch (choice) {
+                    case 1:
+                        query = "UPDATE team_partners SET is_winner = ? WHERE team_id = ? AND player_id = ? AND match_id =";
+                        System.out.print("Enter new Result (Winner/Loser): ");
+                        break;                
+                    case 2:
+                        quit = true;
+                        continue;
+                    default:
+                        System.out.println("Invalid option.");
+                        continue;
+                }
+
+                String value = s.nextLine();
+
+                // STEP 5 - Execute
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    statement.setString(1, value);
+                    statement.setInt(2, id);
+                    int rowsUpdated = statement.executeUpdate();
+                    if (rowsUpdated == 0) {
+                        System.out.println("No team partners updated.");
+                    } else {
+                        System.out.println("Team Partners updated successfully.");
+                    }
+                }
+            }
+        }
+    }
+
+	private static void UPDATE_match(Scanner s, String url, String username, String password) throws Exception {
+        // STEP 1 - Prompt
+        System.out.print("Select MATCH ID to view and update: ");
+
+        int id = s.nextInt();
+
+        // STEP 2 - Format the View Query
+        String view_query = "SELECT * FROM queueing_match WHERE match_id = " + id;
+
+        // STEP 3 - Display the record
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(view_query)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No transaction found.");
+                        return;
+                    }
+                    // Print header 
+                    System.out.printf("%-15s | %-15s%n",
+                        "Match ID", "Session ID"););
+
+                    // print body
+                    System.out.printf("%-15s | %-15s%n",
+                            results.getInt("match_id"),
+                            results.getInt("session_id");
+                }
+            }
+
+            // STEP 4 - Prompt which to update
+            boolean quit = false;
+            while (!quit) {
+                System.out.println("Select which to update");
+                System.out.println("[1] session_id");
+                System.out.println("[2] QUIT");
+     
+
+                int choice = s.nextInt();
+                s.nextLine();
+                String query;
+
+                switch (choice) {
+                    case 1:
+                        query = "UPDATE queueing_match SET session_id = ? WHERE match_id = ?";
+                        System.out.print("Enter new Session ID: ");
+                        break;
+                    case 2:
+                        query = true;
+                        continue;
+                        break;
+                    default:
+                        System.out.println("Invalid option.");
+                        continue;
+                }
+
+                String value = s.nextLine();
+
+                // STEP 5 - Execute
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    statement.setString(1, value);
+                    statement.setInt(2, id);
+                    int rowsUpdated = statement.executeUpdate();
+                    if (rowsUpdated == 0) {
+                        System.out.println("No match updated.");
+                    } else {
+                        System.out.println("Match updated successfully.");
+                    }
+                }
+            }
+        }
+    }
+
     private static void UPDATE_fee(Scanner s, String url, String username, String password) throws Exception {
         // STEP 1 - Prompt
         System.out.print("Select PLAYER ID to view and update: ");
@@ -846,6 +1176,87 @@ public class badmintonDBMS {
                     System.out.println("No team deleted.");
                 } else {
                     System.out.println("Team deleted successfully.");
+                }
+            }
+        }
+    }
+
+	private static void DELETE_partners(Scanner s, String url, String username, String password) throws Exception {
+
+        // STEP 1 - Prompt
+		System.out.print("Select Team ID to view and delete: ");
+        int t_id = s.nextInt();
+        System.out.print("Select Player ID to view and delete: ");
+        int p_id = s.nextInt();
+        System.out.print("Select Match ID to view and delete: ");
+        int m_id = s.nextInt();
+  
+        String query_view = "SELECT * FROM team_partners WHERE team_id = " + t_id + " AND player_id = " + p_id + " AND match_id = " + m_id;
+        String query_delete = "DELETE FROM team_partners WHERE team_id = " + t_id + " AND player_id = " + p_id + " AND match_id = " + m_id;
+
+        // STEP 2 - Execute the View
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(query_view)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No team partners found.");
+                        return;
+                    }
+                    // Print Header
+                    System.out.printf("%-10s | %-10s | %-10s | %-15s%n",
+								  "Team ID", "Player ID", "Match ID", "Result");
+                    // Print Contents
+                    System.out.printf("%-10s | %-10s | %-10s | %-15s%n",
+									 results.getInt("team_id"),
+									 results.getInt("player_id"),
+                          			 results.getInt("match_id"),
+									 results.getString("is_winner"));
+                }
+            }
+
+            // STEP 3 - Execute the Delete
+            try (PreparedStatement statement = connection.prepareStatement(query_delete)) {
+                if (statement.executeUpdate() == 0) {
+                    System.out.println("No team partners deleted.");
+                } else {
+                    System.out.println("Team partners deleted successfully.");
+                }
+            }
+        }
+    }
+
+	 private static void DELETE_match(Scanner s, String url, String username, String password) throws Exception {
+
+        // STEP 1 - Prompt
+        System.out.print("Select MATCH ID to view and delete: ");
+        int id = s.nextInt();
+        String query_view = "SELECT * FROM queueing_match WHERE match_id = " + id;
+        String query_delete = "DELETE FROM queueing_match WHERE match_id = " + id;
+
+        // STEP 2 - Execute the View
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            try (PreparedStatement statement = connection.prepareStatement(query_view)) {
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        System.out.println("No match found.");
+                        return;
+                    }
+                    // Print header 
+                    System.out.printf("%-15s | %-15s%n",
+                        "Match ID", "Session ID"););
+                    // Print contents
+                    System.out.printf("%-15s | %-15s%n",
+                            results.getInt("match_id"),
+                            results.getInt("session_id");
+                }
+            }
+
+            // STEP 3 - Execute the Delete
+            try (PreparedStatement statement = connection.prepareStatement(query_delete)) {
+                if (statement.executeUpdate() == 0) {
+                    System.out.println("No match deleted.");
+                } else {
+                    System.out.println("Match deleted successfully.");
                 }
             }
         }
